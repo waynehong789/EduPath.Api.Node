@@ -3,18 +3,48 @@
     "id": "W01",
     "genre": "persuasive",
     "title": "A school decision",
-    "prompt": "Your school is deciding whether students should help design a new outdoor learning area. Write a persuasive piece to explain your view to the school leadership team."
+    "prompt": "Your school is deciding whether students should help design a new outdoor learning area. Write a persuasive piece to explain your view to the school leadership team.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-26",
+      "independentSolution": "The school decision defines a concrete issue, a persuasive purpose and a clear audience. Either position is defensible. Feedback can assess reasoning, organisation and suitability for school leaders.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "283aa1ec2f818a7f4f0a9d89a5c93c1e3b4aaa15874725e3d2717ea25b2603b6"
+    }
   },
   {
     "id": "W02",
     "genre": "imaginative",
     "title": "The unexpected message",
-    "prompt": "Write a story that begins: “The message was meant for someone else, but I knew I had to answer it.”"
+    "prompt": "Write a story that begins: “The message was meant for someone else, but I knew I had to answer it.”",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-26",
+      "independentSolution": "The required opening provides a clear narrative starting point while leaving characters, conflict and resolution to the writer. Feedback can assess how ideas develop, narrative structure and language.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "ef118181655fa29e5b4d2c26548482637fed7bc82eb7c4ea63a33617aaa64bf4"
+    }
   },
   {
     "id": "W03",
     "genre": "reflective",
     "title": "A change of mind",
-    "prompt": "Write a piece about a time someone changed their mind after discovering something they had not understood."
+    "prompt": "Write a piece about a time someone changed their mind after discovering something they had not understood.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-26",
+      "independentSolution": "A change of mind after a discovery gives the response a clear focus without prescribing the person, event or conclusion. Feedback can assess reflection, coherence and expression.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "d95d71338339efa1dd8ab391a4783c1688cac5f833d9d9d66dd46d71aca9ebc9"
+    }
   }
 ]

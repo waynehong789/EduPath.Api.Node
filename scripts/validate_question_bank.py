@@ -8,10 +8,11 @@ import hashlib
 import json
 import re
 import sys
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent.parent
-BASELINE=json.loads((ROOT/'scripts/legacy_question_baseline.json').read_text())
+BASELINE=json.loads((ROOT/'scripts/legacy_question_baseline.json').read_text(encoding='utf-8'))
 BASE=BASELINE['items']
 READING_GROUP_BASE=BASELINE.get('readingGroupHashes',{})
 FILES={'data/math.json':'math','data/thinking.json':'thinking','data/math-revision-01.json':'math','data/reading-groups.json':'reading','data/writing-prompts.json':'writing'}
@@ -52,7 +53,7 @@ def main():
     errors=[]; pending=0; old=0; approved=0
     for fname,subject in FILES.items():
         try:
-            data=json.loads((ROOT/fname).read_text())
+            data=json.loads((ROOT/fname).read_text(encoding='utf-8'))
             if not isinstance(data,list): raise ValueError('root must be array')
             rows=flatten(fname,data)
         except Exception as e:
@@ -97,4 +98,38 @@ def main():
     print('PASS: structural and review-record gates. Semantic accuracy requires genuine independent reviewer verification.')
     return 0
 
-if __name__=='__main__': sys.exit(main())
+def export_approved_import():
+    with redirect_stdout(sys.stderr):
+        if main():
+            return 1
+
+    def approved(row, expected):
+        return review_record(str(row['id']), row.get('qualityReview'), expected, [])
+
+    thinking = json.loads((ROOT/'data/thinking.json').read_text(encoding='utf-8'))
+    reading = json.loads((ROOT/'data/reading-groups.json').read_text(encoding='utf-8'))
+    writing = json.loads((ROOT/'data/writing-prompts.json').read_text(encoding='utf-8'))
+    selected_thinking = [row for row in thinking if approved(row, content_hash(row))]
+    selected_reading = [
+        group for group in reading
+        if approved(group, group_hash(group)) and group['items']
+        and all(approved(item, content_hash(item)) for item in group['items'])
+    ]
+    selected_writing = [row for row in writing if approved(row, content_hash(row))]
+    print(json.dumps({
+        'thinking': selected_thinking,
+        'reading': selected_reading,
+        'writing': selected_writing,
+        'pending': {
+            'thinkingQuestions': len(thinking) - len(selected_thinking),
+            'readingGroups': len(reading) - len(selected_reading),
+            'readingQuestions': sum(len(group['items']) for group in reading)
+                - sum(len(group['items']) for group in selected_reading),
+            'writingPrompts': len(writing) - len(selected_writing),
+        },
+    }))
+    return 0
+
+
+if __name__=='__main__':
+    sys.exit(export_approved_import() if sys.argv[1:] == ['--approved-import'] else main())
