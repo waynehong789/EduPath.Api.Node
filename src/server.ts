@@ -11,6 +11,7 @@ import {familyRoutes} from './family.js';
 import {classroomRoutes} from './classrooms.js';
 import {writingRoutes} from './writing.js';
 import {assignmentRoutes} from './assignments.js';
+import {paperRoutes} from './papers.js';
 import {assessmentCatalog,assessmentPaper,assessmentSchema} from './assessment-bank.js';
 import type {Request,Response,NextFunction} from 'express';
 
@@ -23,6 +24,7 @@ app.use('/api/family',familyRoutes);
 app.use('/api/classrooms',classroomRoutes);
 app.use('/api/writing',writingRoutes);
 app.use('/api/assignments',assignmentRoutes);
+app.use('/api/teacher/papers',paperRoutes);
 app.get('/api/me',(req,res)=>res.json({user:req.actor}));
 const asyncRoute=(fn:(req:Request,res:Response)=>Promise<unknown>)=>(req:Request,res:Response,next:NextFunction)=>Promise.resolve(fn(req,res)).catch(next);
 const displayNameSchema=z.string().trim().min(1).max(80);

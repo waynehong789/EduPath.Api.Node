@@ -1,0 +1,195 @@
+import {Router,type RequestHandler,type Request,type Response} from 'express';
+import {createHash,randomUUID} from 'node:crypto';
+import {z} from 'zod';
+import {PaperStatus,PaperSource,type Prisma} from '@prisma/client';
+import {db} from './db.js';
+
+const subject=z.enum(['math','thinking','reading']);
+const meta=z.strictObject({
+ title:z.string().trim().min(1).max(100),subject,
+ durationMinutes:z.number().int().min(1).max(600).nullable(),
+ yearLevel:z.number().int().min(1).max(12).nullable()
+});
+const version=z.strictObject({revision:z.number().int().positive()});
+const question=z.strictObject({
+ id:z.string().min(1).optional(),text:z.string().trim().min(1),
+ options:z.array(z.string().trim().min(1)).min(2).max(8)
+  .refine(xs=>new Set(xs.map(x=>x.toLowerCase())).size===xs.length),
+ correctIndex:z.number().int().nonnegative().nullable(),explanation:z.string().trim()
+}).refine(q=>q.correctIndex===null||q.correctIndex<q.options.length);
+const draft=meta.extend({...version.shape,passage:z.string().trim(),
+ questions:z.array(question),removedIds:z.array(z.string())});
+const query=z.strictObject({
+ page:z.coerce.number().int().min(1).max(100000).default(1),
+ subject:subject.optional(),status:z.nativeEnum(PaperStatus).optional(),
+ sourceType:z.nativeEnum(PaperSource).optional(),title:z.string().trim().max(100).optional()
+});
+const select={id:true,title:true,subject:true,status:true,sourceType:true,revision:true,
+ yearLevel:true,durationMinutes:true} as const;
+const include={items:{orderBy:{ordinal:'asc'},include:{question:{include:{
+ readingGroup:true,reviews:{orderBy:{createdAt:'desc'},take:1},assets:true
+}}}}} as const;
+type Paper=Prisma.TeacherPaperGetPayload<{include:typeof include}>;
+type Q=Paper['items'][number]['question'];
+type Input=z.infer<typeof question>;
+const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+function fail(httpStatus:number,message:string):never{
+ throw Object.assign(new Error(message),{httpStatus});
+}
+function parse<T extends z.ZodType>(schema:T,value:unknown):z.output<T>{
+ const parsed=schema.safeParse(value);
+ if(!parsed.success)fail(400,'Check the required fields, distinct options and answer index.');
+ return parsed.data;
+}
+function passageOf(q?:Q){
+ const passages=q?.readingGroup?.passages as {text:string}[]|undefined;
+ return passages?.[0]?.text??'';
+}
+function input(q:Q):Input{
+ // The existing non-null integer column uses -1 only for incomplete private drafts.
+ return {id:q.id,text:q.text,options:q.options as string[],correctIndex:q.correctIndex===-1?null:q.correctIndex,explanation:q.explanation};
+}
+function fingerprint(course:string,passage:string,q:Input){
+ return hash([course,passage,q.text,q.options,q.correctIndex,q.explanation]);
+}
+function complete(p:Paper,q:Q){
+ const data=input(q);
+ return q.ownerId===p.teacherId && q.visibility==='PRIVATE' && q.subject===p.subject &&
+  q.questionType==='MULTIPLE_CHOICE' && q.assets.length===0 &&
+  (p.subject!=='reading'||Boolean(passageOf(q).trim())) &&
+  question.safeParse(data).success && data.correctIndex!==null && Boolean(data.explanation.trim()) &&
+  q.contentHash===fingerprint(p.subject,passageOf(q),data);
+}
+function approved(p:Paper,q:Q){
+ const log=q.reviews[0];
+ return complete(p,q)&&q.reviewState==='APPROVED'&&log?.decision==='APPROVED'&&
+  log.reviewerId===p.teacherId&&log.revision===q.revision&&log.contentHash===q.contentHash;
+}
+function view(p:Paper,preview=false){
+ const {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes}=p;
+ return {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,
+  passage:passageOf(p.items[0]?.question),
+  questions:p.items.map(({question:q})=>preview?{text:q.text,options:q.options}:
+   {...input(q),approved:approved(p,q)})};
+}
+async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,data:z.infer<typeof draft>){
+ const old=new Map(p.items.map(i=>[i.questionId,i.question]));
+ const ids=[...data.questions.flatMap(q=>q.id?[q.id]:[]),...data.removedIds];
+ if(ids.length!==old.size||new Set(ids).size!==ids.length||ids.some(id=>!old.has(id)))
+  fail(400,'Include every original question exactly once, including removals.');
+ const copy=targetId!==p.id;
+ const passage=data.subject==='reading'?data.passage:'';
+ const existing=p.items[0]?.question;
+ let groupId=!copy&&passage===passageOf(existing)?existing?.readingGroupId:null;
+ if(passage&&!groupId&&data.questions.length){
+  groupId=randomUUID();
+  await tx.readingGroup.create({data:{id:groupId,ownerId:p.teacherId,title:'Reading passage',
+   kind:'manual',passages:[{label:'',text:passage}],contentHash:hash(passage)}});
+ }
+ // Replace links atomically. Prior questions and their review evidence stay immutable.
+ if(!copy)await tx.teacherPaperItem.deleteMany({where:{paperId:p.id,teacherId:p.teacherId}});
+ for(const [ordinal,item] of data.questions.entries()){
+  const previous=item.id?old.get(item.id):undefined;
+  const contentHash=fingerprint(data.subject,passage,item);
+  let questionId=previous?.id;
+  if(copy||!previous||previous.contentHash!==contentHash){
+   const created=await tx.question.create({data:{
+    legacyId:'private:'+randomUUID(),ownerId:p.teacherId,visibility:'PRIVATE',sourceType:'MANUAL',
+    subject:data.subject,text:item.text,options:item.options,correctIndex:item.correctIndex??-1,
+    explanation:item.explanation,skill:data.subject,contentHash,reviewState:'PENDING_REVIEW',
+    revision:copy?1:(previous?.revision??0)+1,readingGroupId:groupId,
+    answerSource:item.correctIndex===null?null:'TEACHER_PROVIDED'
+   }});
+   questionId=created.id;
+  }
+  await tx.teacherPaperItem.create({data:{paperId:targetId,teacherId:p.teacherId,questionId:questionId!,ordinal}});
+ }
+}
+
+function route(fn:(req:Request,res:Response)=>Promise<void>):RequestHandler{
+ return (req,res,next)=>fn(req,res).catch(next);
+}
+
+export const paperRoutes=Router();
+paperRoutes.use((req,res,next)=>{
+ res.set('Cache-Control','no-store');
+ if(req.actor?.role!=='TEACHER')return res.status(403).json({error:'Teachers only.'});
+ next();
+});
+paperRoutes.get('/',route(async(req,res)=>{
+ const {page,title,...filters}=parse(query,req.query);
+ const where={...filters,teacherId:req.actor!.id,title:{contains:title,mode:'insensitive' as const}};
+ const [papers,total]=await db.$transaction([
+  db.teacherPaper.findMany({where,select:{...select,_count:{select:{items:true}}},
+   orderBy:[{updatedAt:'desc'},{id:'asc'}],skip:(page-1)*10,take:10}),
+  db.teacherPaper.count({where})
+ ]);
+ res.json({papers,total});
+}));
+paperRoutes.post('/',route(async(req,res)=>{
+ const data=parse(meta,req.body);
+ const p=await db.teacherPaper.create({data:{...data,teacherId:req.actor!.id},include});
+ res.status(201).json(view(p));
+}));
+paperRoutes.get(['/:id','/:id/preview'],route(async(req,res)=>{
+ const p=await db.teacherPaper.findFirst({where:{id:req.params.id,teacherId:req.actor!.id},include});
+ if(!p)fail(404,'Paper not found.');
+ res.json(view(p,/\/preview\/?$/i.test(req.path)));
+}));
+
+type Action='save'|'duplicate'|'archive'|'review'|'approve';
+function mutate(action:Action){
+ return route(async(req,res)=>{
+  const teacherId=req.actor!.id;
+  const id=String(req.params.id);
+  const edit=action==='save'?parse(draft,req.body):null;
+  const {revision}=edit??parse(version,req.body);
+  const result=await db.$transaction(async tx=>{
+   const where={teacherId,id};
+   const p=await tx.teacherPaper.findFirst({where,include});
+   if(!p)fail(404,'Paper not found.');
+   if(p.sourceType!=='MANUAL'||(p.status==='ARCHIVED'&&action!=='duplicate'))
+    fail(409,'This paper is read-only.');
+   if(p.revision!==revision)fail(409,'Newer version available. Your edits are still here. Reopen the paper to reload.');
+   if(action==='duplicate'){
+    const {subject,yearLevel,durationMinutes}=p;
+    const title=('Copy of '+p.title).slice(0,100);
+    const data=parse(draft,{subject,yearLevel,durationMinutes,title,revision,removedIds:[],
+     passage:passageOf(p.items[0]?.question),questions:p.items.map(i=>input(i.question))});
+    const copy=await tx.teacherPaper.create({data:{teacherId,title,subject,yearLevel,durationMinutes}});
+    await replaceItems(tx,p,copy.id,data);
+    return tx.teacherPaper.findUniqueOrThrow({where:{id:copy.id},include});
+   }
+   const update:Prisma.TeacherPaperUpdateManyMutationInput={revision:{increment:1},approvedAt:null};
+   if(edit){
+    if(edit.subject==='reading'&&edit.passage&&!edit.questions.length)
+     fail(400,'Add a question to save this passage, or clear the passage.');
+    Object.assign(update,meta.strip().parse(edit),{status:'DRAFT'});
+   }
+   if(action==='archive')Object.assign(update,{status:'ARCHIVED',archivedAt:new Date()});
+   if(action==='review')update.status='IN_REVIEW';
+   if(action==='approve'){
+    if(!p.items.length||!p.items.every(i=>approved(p,i.question)))fail(400,'Review every question first.');
+    update.status='READY';
+    update.approvedAt=new Date();
+   }
+   const locked=await tx.teacherPaper.updateMany({where:{...where,revision},data:update});
+   if(!locked.count)fail(409,'Paper changed. Reopen it before saving.');
+   if(edit)await replaceItems(tx,p,id,edit);
+   if(action==='review'){
+    const q=p.items.find(i=>i.questionId===req.params.questionId)?.question;
+    if(!q||!complete(p,q)||approved(p,q))fail(400,'Check the answer, explanation and reading material before approval.');
+    await tx.questionReviewLog.create({data:{questionId:q.id,reviewerId:teacherId,
+     revision:q.revision,contentHash:q.contentHash,decision:'APPROVED'}});
+    await tx.question.update({where:{id:q.id,ownerId:teacherId},data:{reviewState:'APPROVED'}});
+   }
+   return tx.teacherPaper.findUniqueOrThrow({where:{id},include});
+  },{timeout:15000});
+  res.json(view(result));
+ });
+}
+paperRoutes.patch('/:id',mutate('save'));
+paperRoutes.post('/:id/duplicate',mutate('duplicate'));
+paperRoutes.post('/:id/archive',mutate('archive'));
+paperRoutes.post('/:id/questions/:questionId/approve',mutate('review'));
+paperRoutes.post('/:id/approve',mutate('approve'));
