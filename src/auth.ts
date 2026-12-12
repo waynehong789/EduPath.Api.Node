@@ -1,8 +1,9 @@
 import type {Request,Response,NextFunction} from 'express';
+import type {Role} from '@prisma/client';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {db} from './db.js';
 
-export type Actor={id:string;displayName:string;role:string;authSubject:string};
+export type Actor={id:string;displayName:string;role:Role|null;authSubject:string};
 declare global {namespace Express {interface Request {actor?:Actor}}}
 const devAllowed=process.env.NODE_ENV!=='production' && process.env.DEV_AUTH_ENABLED==='true';
 if(process.env.NODE_ENV==='production' && process.env.DEV_AUTH_ENABLED==='true') throw Error('Refusing DEV_AUTH_ENABLED in production');

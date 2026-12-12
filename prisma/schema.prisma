@@ -11,6 +11,7 @@ enum Role {
  STUDENT
  PARENT
  ADMIN
+ TEACHER
 }
 
 enum ReviewState {
@@ -36,9 +37,58 @@ model User {
  id String @id @default(cuid())
  authSubject String @unique
  displayName String
- role Role @default(STUDENT)
+ role Role?
  createdAt DateTime @default(now())
  attempts Attempt[]
+ parentLinks ParentStudent[] @relation("LinkedStudent")
+ studentLinks ParentStudent[] @relation("LinkedParent")
+ parentInvites ParentInvite[]
+ classrooms Classroom[]
+ memberships ClassroomStudent[]
+ writingResponses WritingResponse[]
+}
+
+model Classroom {
+ id String @id @default(cuid())
+ teacherId String
+ name String
+ joinCodeHash String @unique
+ teacher User @relation(fields:[teacherId], references:[id], onDelete:Cascade)
+ members ClassroomStudent[]
+ assignments Assignment[]
+ @@index([teacherId])
+}
+
+model ClassroomStudent {
+ id String @id @default(cuid())
+ classroomId String
+ studentId String
+ approvedAt DateTime?
+ classroom Classroom @relation(fields:[classroomId], references:[id], onDelete:Cascade)
+ student User @relation(fields:[studentId], references:[id], onDelete:Cascade)
+ assignmentRecipients AssignmentRecipient[]
+ @@unique([classroomId,studentId])
+ @@index([studentId])
+}
+
+model ParentStudent {
+ id String @id @default(cuid())
+ parentId String
+ studentId String
+ requestedAt DateTime @default(now())
+ approvedAt DateTime?
+ parent User @relation("LinkedParent", fields:[parentId], references:[id], onDelete:Cascade)
+ student User @relation("LinkedStudent", fields:[studentId], references:[id], onDelete:Cascade)
+ @@unique([parentId,studentId])
+ @@index([studentId])
+}
+
+model ParentInvite {
+ codeHash String @id
+ studentId String
+ expiresAt DateTime
+ student User @relation(fields:[studentId], references:[id], onDelete:Cascade)
+ @@index([studentId,expiresAt])
 }
 model Question {
  id String @id @default(cuid())
@@ -55,8 +105,43 @@ model Question {
  revision Int @default(1)
  createdAt DateTime @default(now())
  items AttemptItem[]
+ readingGroupId String?
+ readingGroup ReadingGroup? @relation(fields:[readingGroupId], references:[id], onDelete:Restrict)
+ readingOrdinal Int?
+ inputType String?
  @@index([subject,reviewState])
+ @@index([readingGroupId,readingOrdinal])
 }
+
+model ReadingGroup {
+ id String @id
+ title String
+ kind String
+ passages Json
+ contentHash String
+ questions Question[]
+}
+
+model WritingPrompt {
+ id String @id
+ title String
+ genre String
+ prompt String @db.Text
+ contentHash String
+ responses WritingResponse[]
+}
+
+model WritingResponse {
+ userId String
+ promptId String
+ text String @db.Text
+ submittedAt DateTime?
+ updatedAt DateTime @updatedAt
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ prompt WritingPrompt @relation(fields:[promptId], references:[id], onDelete:Restrict)
+ @@id([userId,promptId])
+}
+
 model Attempt {
  id String @id @default(cuid())
  userId String
@@ -71,8 +156,36 @@ model Attempt {
  answered Int?
  total Int
  items AttemptItem[]
+ assignmentRecipientId String? @unique
+ assignmentRecipient AssignmentRecipient? @relation(fields:[assignmentRecipientId], references:[id], onDelete:Restrict)
  @@index([userId,status])
  @@index([userId,startedAt])
+}
+
+model Assignment {
+ id String @id @default(cuid())
+ classroomId String
+ classroom Classroom @relation(fields:[classroomId], references:[id], onDelete:Restrict)
+ title String
+ subject String
+ mode TestMode
+ minutes Int
+ dueAt DateTime
+ paper Json
+ createdAt DateTime @default(now())
+ recipients AssignmentRecipient[]
+ @@index([classroomId,createdAt])
+}
+
+model AssignmentRecipient {
+ id String @id @default(cuid())
+ assignmentId String
+ assignment Assignment @relation(fields:[assignmentId], references:[id], onDelete:Restrict)
+ membershipId String?
+ membership ClassroomStudent? @relation(fields:[membershipId], references:[id], onDelete:SetNull)
+ attempt Attempt?
+ @@unique([assignmentId,membershipId])
+ @@index([membershipId])
 }
 model AttemptItem {
  id String @id @default(cuid())

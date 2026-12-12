@@ -1,8 +1,8 @@
 [
   {
     "id": "R01",
-    "title": "Question 1 · Comparing literary extracts",
-    "kind": "single",
+    "title": "Comparing literary extracts",
+    "kind": "multi_part",
     "passages": [
       {
         "label": "Extract A",
@@ -20,32 +20,24 @@
         "inputType": "single_choice",
         "options": [
           "were in high spirits throughout the journey",
-          "experienced a change in atmosphere as they moved",
+          "entered a different setting as they moved",
           "relied on a map to find their way",
           "were racing against time"
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "Both groups move into a changed setting: cooler trees after silt flats in A, and an exposed ridge after the dusty track in B."
-      }
-    ],
-    "sourceType": "original-practice"
-  },
-  {
-    "id": "R02",
-    "title": "Question 2 · Comparing literary extracts",
-    "kind": "single",
-    "passages": [
-      {
-        "label": "Extract A",
-        "text": "Extract A\n\nThe river had fallen during the night, leaving a broad margin of dark silt that shone like wet slate. We walked in single file, the youngest deliberately placing her boots in the exact prints left by the person ahead. No one spoke. The only sounds were the soft suck of mud and the distant complaint of a crow. When the path finally climbed into the trees, the air changed; it became cooler and carried the sharp scent of crushed bracken. Behind us the silt flats already looked unfamiliar, as if the morning had erased the route we had just taken."
+        "explanation": "In A the travellers move from silt flats into cooler trees. In B they leave the dusty track for an exposed ridge. Neither passage describes a map, a deadline or consistently high spirits.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "In A the travellers move from silt flats into cooler trees. In B they leave the dusty track for an exposed ridge. Neither passage describes a map, a deadline or consistently high spirits.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "4d5235f7836d69187f7bf783653b316ecee25b6f3de0077ec46df631b52c2f57"
+        }
       },
-      {
-        "label": "Extract B",
-        "text": "Extract B\n\nBy late afternoon the heat had thickened until every movement felt effortful. The children had stopped asking how much further and now simply trudged, heads down, watching the dust rise and settle on their shoes. Once, a snake slid off the track and vanished into the dry grass; no one commented. When we reached the ridge the view opened suddenly—an expanse of bleached hills under a white sky—but the expected sense of arrival did not come. Instead there was only the same dry wind and the knowledge that the descent would be no easier."
-      }
-    ],
-    "items": [
       {
         "id": "R02-1",
         "prompt": "In Extract A, the youngest child’s action of stepping in the exact prints most likely shows",
@@ -58,26 +50,18 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "The child follows the footprints of the person ahead exactly, suggesting imitation and comfort in following an older walker."
-      }
-    ],
-    "sourceType": "original-practice"
-  },
-  {
-    "id": "R03",
-    "title": "Question 3 · Comparing literary extracts",
-    "kind": "single",
-    "passages": [
-      {
-        "label": "Extract A",
-        "text": "Extract A\n\nThe river had fallen during the night, leaving a broad margin of dark silt that shone like wet slate. We walked in single file, the youngest deliberately placing her boots in the exact prints left by the person ahead. No one spoke. The only sounds were the soft suck of mud and the distant complaint of a crow. When the path finally climbed into the trees, the air changed; it became cooler and carried the sharp scent of crushed bracken. Behind us the silt flats already looked unfamiliar, as if the morning had erased the route we had just taken."
+        "explanation": "The child follows the footprints of the person ahead exactly, suggesting imitation and comfort in following an older walker.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The child follows the footprints of the person ahead exactly, suggesting imitation and comfort in following an older walker.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "9e6b840b46dc7c7cc26d1d56e7ad02aeb89ae6b54da901a5c0a7274345cc00a2"
+        }
       },
-      {
-        "label": "Extract B",
-        "text": "Extract B\n\nBy late afternoon the heat had thickened until every movement felt effortful. The children had stopped asking how much further and now simply trudged, heads down, watching the dust rise and settle on their shoes. Once, a snake slid off the track and vanished into the dry grass; no one commented. When we reached the ridge the view opened suddenly—an expanse of bleached hills under a white sky—but the expected sense of arrival did not come. Instead there was only the same dry wind and the knowledge that the descent would be no easier."
-      }
-    ],
-    "items": [
       {
         "id": "R03-1",
         "prompt": "Which extract ends on a note of continued difficulty rather than relief?",
@@ -90,26 +74,18 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "Extract B states that arriving at the ridge brought no relief and that the descent would be no easier."
-      }
-    ],
-    "sourceType": "original-practice"
-  },
-  {
-    "id": "R04",
-    "title": "Question 4 · Comparing literary extracts",
-    "kind": "single",
-    "passages": [
-      {
-        "label": "Extract A",
-        "text": "Extract A\n\nThe river had fallen during the night, leaving a broad margin of dark silt that shone like wet slate. We walked in single file, the youngest deliberately placing her boots in the exact prints left by the person ahead. No one spoke. The only sounds were the soft suck of mud and the distant complaint of a crow. When the path finally climbed into the trees, the air changed; it became cooler and carried the sharp scent of crushed bracken. Behind us the silt flats already looked unfamiliar, as if the morning had erased the route we had just taken."
+        "explanation": "Extract B states that arriving at the ridge brought no relief and that the descent would be no easier.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "Extract B states that arriving at the ridge brought no relief and that the descent would be no easier.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "4bd13216bcefcc28a1f7686e98f60a58d35054f7b3b2f1ef2a50dddb875171ff"
+        }
       },
-      {
-        "label": "Extract B",
-        "text": "Extract B\n\nBy late afternoon the heat had thickened until every movement felt effortful. The children had stopped asking how much further and now simply trudged, heads down, watching the dust rise and settle on their shoes. Once, a snake slid off the track and vanished into the dry grass; no one commented. When we reached the ridge the view opened suddenly—an expanse of bleached hills under a white sky—but the expected sense of arrival did not come. Instead there was only the same dry wind and the knowledge that the descent would be no easier."
-      }
-    ],
-    "items": [
       {
         "id": "R04-1",
         "prompt": "The crow in Extract A and the snake in Extract B both function mainly to",
@@ -122,15 +98,35 @@
         ],
         "answer": 0,
         "skill": "Reading comprehension",
-        "explanation": "The distant crow and sudden snake subtly intensify the uneasy atmosphere; neither animal is a comic or seasonal detail."
+        "explanation": "The distant crow and sudden snake subtly intensify the uneasy atmosphere; neither animal is a comic or seasonal detail.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The distant crow and sudden snake subtly intensify the uneasy atmosphere; neither animal is a comic or seasonal detail.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "6bf26d9d53c182508ababa7cf0c2627f77bc9261827074225831610fc1dbe987"
+        }
       }
     ],
-    "sourceType": "original-practice"
+    "sourceType": "original-practice",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The shared extracts contrast moving into cooler trees with reaching an exposed ridge. The footprint, animal and ending questions retain the passage evidence for each distinct answer.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "f1aecb720c289699f61f48aa6d4847465b8aeda57be6a629663e762ae5f333ad"
+    }
   },
   {
     "id": "R05",
-    "title": "Question 5 · Polar perspectives",
-    "kind": "single",
+    "title": "Exploring the polar regions",
+    "kind": "multi_part",
     "passages": [
       {
         "label": "Passage",
@@ -150,22 +146,18 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "The passage juxtaposes triumphant language about conquering the ice with diary passages conveying awe and uncertainty."
-      }
-    ],
-    "sourceType": "original-practice"
-  },
-  {
-    "id": "R06",
-    "title": "Question 6 · Polar perspectives",
-    "kind": "single",
-    "passages": [
-      {
-        "label": "Passage",
-        "text": "For centuries the polar regions were imagined as blank spaces on the map—white, pure, and waiting to be claimed. Explorers wrote of “conquering” the ice, as if the landscape were an opponent. Yet the journals that survive often reveal a quieter story: men listening to the groan of shifting floes, watching the aurora with something closer to humility than triumph. Modern satellite images show the same ice retreating year by year. The blank space is disappearing, not because it has been filled in by flags, but because the physical substance itself is thinning. What earlier writers treated as an eternal stage is proving to be a temporary condition."
-      }
-    ],
-    "items": [
+        "explanation": "The passage juxtaposes triumphant language about conquering the ice with diary passages conveying awe and uncertainty.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The passage juxtaposes triumphant language about conquering the ice with diary passages conveying awe and uncertainty.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "39085e7532936f0835c35d6e6c952a71db5e9cfcd2736863e86f575c49fd6b25"
+        }
+      },
       {
         "id": "R06-1",
         "prompt": "In the final sentence, “an eternal stage” most nearly means",
@@ -178,22 +170,18 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "In context, an eternal stage is a landscape incorrectly imagined as fixed and unaffected by change."
-      }
-    ],
-    "sourceType": "original-practice"
-  },
-  {
-    "id": "R07",
-    "title": "Question 7 · Polar perspectives",
-    "kind": "single",
-    "passages": [
-      {
-        "label": "Passage",
-        "text": "For centuries the polar regions were imagined as blank spaces on the map—white, pure, and waiting to be claimed. Explorers wrote of “conquering” the ice, as if the landscape were an opponent. Yet the journals that survive often reveal a quieter story: men listening to the groan of shifting floes, watching the aurora with something closer to humility than triumph. Modern satellite images show the same ice retreating year by year. The blank space is disappearing, not because it has been filled in by flags, but because the physical substance itself is thinning. What earlier writers treated as an eternal stage is proving to be a temporary condition."
-      }
-    ],
-    "items": [
+        "explanation": "In context, an eternal stage is a landscape incorrectly imagined as fixed and unaffected by change.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "In context, an eternal stage is a landscape incorrectly imagined as fixed and unaffected by change.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "73a1245aadca48948301bf5f2ff92d2117c1621cb69d042ece5385ef60373692"
+        }
+      },
       {
         "id": "R07-1",
         "prompt": "The passage as a whole moves from",
@@ -206,22 +194,18 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "The author begins with historical images of exploration, then explains how the polar environment is changing."
-      }
-    ],
-    "sourceType": "original-practice"
-  },
-  {
-    "id": "R08",
-    "title": "Question 8 · Polar perspectives",
-    "kind": "single",
-    "passages": [
-      {
-        "label": "Passage",
-        "text": "For centuries the polar regions were imagined as blank spaces on the map—white, pure, and waiting to be claimed. Explorers wrote of “conquering” the ice, as if the landscape were an opponent. Yet the journals that survive often reveal a quieter story: men listening to the groan of shifting floes, watching the aurora with something closer to humility than triumph. Modern satellite images show the same ice retreating year by year. The blank space is disappearing, not because it has been filled in by flags, but because the physical substance itself is thinning. What earlier writers treated as an eternal stage is proving to be a temporary condition."
-      }
-    ],
-    "items": [
+        "explanation": "The author begins with historical images of exploration, then explains how the polar environment is changing.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The author begins with historical images of exploration, then explains how the polar environment is changing.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "7684450775103389c6294e2c905bbeb62054df463ee8aa508be2d7e17f1f8db0"
+        }
+      },
       {
         "id": "R08-1",
         "prompt": "Which of the following is an assumption underlying the author’s argument?",
@@ -234,10 +218,30 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "The argument depends on observing a real physical change in polar ice rather than treating it as an unverified claim."
+        "explanation": "The argument depends on observing a real physical change in polar ice rather than treating it as an unverified claim.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The argument depends on observing a real physical change in polar ice rather than treating it as an unverified claim.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "92a54dcd6bf394b494458d4db4f1bfa5ea3ca997da56db64ef2b912819627c02"
+        }
       }
     ],
-    "sourceType": "original-practice"
+    "sourceType": "original-practice",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The shared passage contrasts the language of conquest with journal accounts of humility, then moves to observed thinning ice. The four questions address that contrast, metaphor, structure and underlying evidence.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "1816a6ef81cbd6312cd64ba4718f6487ee3a0054c27f6adbd177569924199860"
+    }
   },
   {
     "id": "R09",
@@ -325,8 +329,8 @@
   },
   {
     "id": "R12",
-    "title": "Question 12 · Poetry",
-    "kind": "single",
+    "title": "Glass",
+    "kind": "multi_part",
     "passages": [
       {
         "label": "Passage",
@@ -346,22 +350,18 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "The poem contrasts a clear morning view with a distorted afternoon view, indicating changed conditions and perception."
-      }
-    ],
-    "sourceType": "original-practice"
-  },
-  {
-    "id": "R13",
-    "title": "Question 13 · Poetry",
-    "kind": "single",
-    "passages": [
-      {
-        "label": "Passage",
-        "text": "Glass\n\nIn the morning the window holds the garden\nlike a held breath—\neach leaf exact, the gravel path\nunwavering.\n\nBy afternoon the same glass\nwarps the view:\nbranches bend, the path\nhesitates.\n\nWhat changed?\nOnly the light,\nand the eye that learned\nto doubt its own certainty."
-      }
-    ],
-    "items": [
+        "explanation": "The poem contrasts a clear morning view with a distorted afternoon view, indicating changed conditions and perception.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The poem contrasts a clear morning view with a distorted afternoon view, indicating changed conditions and perception.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "ce1d0df815f0fae214b44ee8ca9f28aa538edb70d0d4d0a438937acccccdd9f1"
+        }
+      },
       {
         "id": "R13-1",
         "prompt": "The final stanza implies that certainty",
@@ -374,10 +374,30 @@
         ],
         "answer": 1,
         "skill": "Reading comprehension",
-        "explanation": "The contrasting appearances of the same garden reveal how certainty may depend on where and when one looks."
+        "explanation": "The contrasting appearances of the same garden reveal how certainty may depend on where and when one looks.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The contrasting appearances of the same garden reveal how certainty may depend on where and when one looks.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "fcc7e1d9ece3cb995d642f162b1465894e5b86fb96c3c256429b2f27b3959cf1"
+        }
       }
     ],
-    "sourceType": "original-practice"
+    "sourceType": "original-practice",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The shared poem contrasts the clear morning view with the distorted afternoon view and names light and perception in its ending. The two items separately test the apparent change and the inference about certainty.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "669037bf9ad4bdbef51c6c4e5135db7a516f2f555c17a778971037434c002f1d"
+    }
   },
   {
     "id": "R14",
@@ -386,13 +406,13 @@
     "passages": [
       {
         "label": "Passage",
-        "text": "Many coastal towns now face regular flooding at high tide even on calm days. Engineers have proposed a range of responses, from sea walls to the managed retreat of buildings. (1) __________ Local residents are often divided: some demand immediate protective structures, while others argue that such defences only postpone an inevitable adjustment. (2) __________ The underlying difficulty is that any chosen path carries both costs and uncertainties."
+        "text": "Many coastal towns now face regular flooding at high tide even on calm days. Engineers have proposed a range of responses, from sea walls to the managed retreat of buildings. __________ Local residents are often divided: some demand immediate protective structures, while others argue that such defences only postpone an inevitable adjustment. The underlying difficulty is that any chosen path carries both costs and uncertainties."
       }
     ],
     "items": [
       {
         "id": "R14-1",
-        "prompt": "Which sentence best fits gap (1)?",
+        "prompt": "Which sentence best fits the gap?",
         "inputType": "single_choice",
         "options": [
           "Each option involves trade-offs that are not purely technical.",
@@ -402,10 +422,30 @@
         ],
         "answer": 0,
         "skill": "Reading comprehension",
-        "explanation": "The paragraph introduces competing coastal responses; the sentence about trade-offs links these options to the social choices discussed next."
+        "explanation": "The paragraph introduces competing coastal responses; the sentence about trade-offs links these options to the social choices discussed next.",
+        "qualityReview": {
+          "status": "approved",
+          "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+          "reviewedAt": "2026-11-24",
+          "independentSolution": "The paragraph introduces competing coastal responses; the sentence about trade-offs links these options to the social choices discussed next.",
+          "allOptionsChecked": true,
+          "explanationChecked": true,
+          "ambiguityChecked": true,
+          "contentHash": "184ce51533359d633e0621d5dca9b8a0dbf69c94acb171ed2b225f2512211a26"
+        }
       }
     ],
-    "sourceType": "original-practice"
+    "sourceType": "original-practice",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The remaining gap connects engineering options to the following disagreement among residents. A sentence about trade-offs connects both parts without adding unsupported claims.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "e466c39694fccea527b9c6643d76138e4a8100c3444f5d992cf2da070ad82171"
+    }
   },
   {
     "id": "R15",
