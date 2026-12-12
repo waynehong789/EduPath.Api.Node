@@ -46,6 +46,10 @@ model User {
  classrooms Classroom[]
  memberships ClassroomStudent[]
  writingResponses WritingResponse[]
+ papers TeacherPaper[]
+ privateQuestions Question[]
+ materials ReadingGroup[]
+ documents UploadedDocument[]
 }
 
 model Classroom {
@@ -57,6 +61,8 @@ model Classroom {
  members ClassroomStudent[]
  assignments Assignment[]
  @@index([teacherId])
+ ownedAssignments Assignment[] @relation("PaperClass")
+ @@unique([id,teacherId])
 }
 
 model ClassroomStudent {
@@ -111,6 +117,23 @@ model Question {
  inputType String?
  @@index([subject,reviewState])
  @@index([readingGroupId,readingOrdinal])
+ ownerId String?
+ owner User? @relation(fields:[ownerId], references:[id], onDelete:Restrict)
+ visibility BankVisibility @default(QUARANTINED)
+ sourceType PaperSource @default(SYSTEM)
+ questionType String @default("MULTIPLE_CHOICE")
+ yearLevel Int?
+ difficulty String?
+ answerSource String?
+ validationResult Json?
+ sourceDocumentId String?
+ document UploadedDocument? @relation(fields:[sourceDocumentId,ownerId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
+ paperItems TeacherPaperItem[]
+ assets QuestionAsset[]
+ reviews QuestionReviewLog[]
+ @@unique([id,ownerId])
+ @@index([ownerId,subject])
+ @@index([visibility,subject,reviewState])
 }
 
 model ReadingGroup {
@@ -120,6 +143,9 @@ model ReadingGroup {
  passages Json
  contentHash String
  questions Question[]
+ ownerId String?
+ owner User? @relation(fields:[ownerId], references:[id], onDelete:Restrict)
+ @@index([ownerId])
 }
 
 model WritingPrompt {
@@ -175,6 +201,11 @@ model Assignment {
  createdAt DateTime @default(now())
  recipients AssignmentRecipient[]
  @@index([classroomId,createdAt])
+ teacherPaperId String?
+ teacherPaperRevision Int?
+ paperOwnerId String?
+ paperClass Classroom? @relation("PaperClass",fields:[classroomId,paperOwnerId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
+ teacherPaper TeacherPaper? @relation(fields:[teacherPaperId,paperOwnerId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
 }
 
 model AssignmentRecipient {
@@ -201,4 +232,151 @@ model AttemptItem {
  isCorrect Boolean?
  @@unique([attemptId,ordinal])
  @@unique([attemptId,questionId])
+}
+
+enum BankVisibility {
+ SYSTEM
+ PRIVATE
+ QUARANTINED
+}
+
+enum PaperSource {
+ SYSTEM
+ MANUAL
+ PDF
+ AI
+}
+
+enum PaperStatus {
+ PROCESSING
+ DRAFT
+ IN_REVIEW
+ READY
+ FAILED
+ ARCHIVED
+}
+
+enum GenerationStatus {
+ QUEUED
+ PROCESSING
+ VALIDATING
+ COMPLETED
+ PARTIALLY_COMPLETED
+ CANCELLED
+ FAILED
+}
+
+model TeacherPaper {
+ id String @id @default(cuid())
+ teacherId String
+ teacher User @relation(fields:[teacherId],references:[id],onDelete:Restrict)
+ title String
+ subject String
+ yearLevel Int?
+ topic String?
+ difficulty String?
+ instructions String?
+ sourceType PaperSource @default(MANUAL)
+ durationMinutes Int?
+ status PaperStatus @default(DRAFT)
+ revision Int @default(1)
+ approvedAt DateTime?
+ archivedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ items TeacherPaperItem[]
+ jobs GenerationJob[]
+ assignments Assignment[]
+ @@unique([id,teacherId])
+ @@index([teacherId,status,updatedAt])
+}
+
+model TeacherPaperItem {
+ id String @id @default(cuid())
+ teacherId String
+ paperId String
+ questionId String
+ ordinal Int
+ marks Int @default(1)
+ sourcePage Int?
+ sourceQuestionNumber String?
+ paper TeacherPaper @relation(fields:[paperId,teacherId],references:[id,teacherId],onDelete:Cascade,onUpdate:Restrict)
+ question Question @relation(fields:[questionId,teacherId],references:[id,ownerId],onDelete:Restrict,onUpdate:Restrict)
+ @@unique([paperId,ordinal])
+ @@unique([paperId,questionId])
+}
+
+model UploadedDocument {
+ id String @id @default(cuid())
+ teacherId String
+ teacher User @relation(fields:[teacherId],references:[id],onDelete:Restrict)
+ storageKey String @unique
+ originalFileName String
+ mimeType String
+ fileSize Int
+ pageCount Int?
+ fileHash String
+ status String
+ createdAt DateTime @default(now())
+ expiresAt DateTime?
+ deletedAt DateTime?
+ jobs GenerationJob[]
+ questions Question[]
+ assets QuestionAsset[]
+ @@unique([id,teacherId])
+ @@index([teacherId,fileHash])
+}
+
+model QuestionAsset {
+ id String @id @default(cuid())
+ teacherId String
+ questionId String
+ documentId String?
+ storageKey String @unique
+ kind String
+ sourcePage Int?
+ bounds Json?
+ altText String?
+ ordinal Int
+ question Question @relation(fields:[questionId,teacherId],references:[id,ownerId],onDelete:Restrict,onUpdate:Restrict)
+ document UploadedDocument? @relation(fields:[documentId,teacherId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
+ @@unique([questionId,ordinal])
+}
+
+model QuestionReviewLog {
+ id String @id @default(cuid())
+ questionId String
+ reviewerId String
+ question Question @relation(fields:[questionId,reviewerId],references:[id,ownerId],onDelete:Restrict,onUpdate:Restrict)
+ revision Int
+ contentHash String
+ decision ReviewState
+ notes String?
+ createdAt DateTime @default(now())
+ @@index([questionId,revision,contentHash])
+}
+
+model GenerationJob {
+ id String @id @default(cuid())
+ teacherId String
+ paperId String
+ paperRevision Int
+ documentId String?
+ jobType PaperSource
+ status GenerationStatus @default(QUEUED)
+ requestConfig Json
+ progress Int @default(0)
+ requestedCount Int?
+ generatedCount Int @default(0)
+ retryCount Int @default(0)
+ model String?
+ usage Json?
+ errorCode String?
+ createdAt DateTime @default(now())
+ leaseUntil DateTime?
+ completedAt DateTime?
+ paper TeacherPaper @relation(fields:[paperId,teacherId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
+ document UploadedDocument? @relation(fields:[documentId,teacherId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
+ @@index([status,leaseUntil,createdAt])
+ @@index([teacherId,createdAt])
 }

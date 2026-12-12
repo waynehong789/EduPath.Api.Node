@@ -32,25 +32,25 @@ async function seedMath(tx:Prisma.TransactionClient,all:Raw[]){
   const legacyId=`math:${String(raw.id)}`;
   const content={text:raw.text,options:raw.options,correctIndex:raw.answer,explanation:raw.explanation||'',skill:raw.skill||'mathematical_reasoning'};
   const contentHash=createHash('sha256').update(JSON.stringify(content)).digest('hex');
-  const prev=await tx.question.findUnique({where:{legacyId}});
+  const prev=await tx.question.findUnique({where:{legacyId,visibility:'SYSTEM'}});
   if(prev?.contentHash===contentHash){unchanged++;continue}
   if(prev){
    // Never silently replace a snapshot of a bank item; old attempts store snapshots.
-   await tx.question.update({where:{legacyId},data:{...content,contentHash,revision:{increment:1},reviewState:'PENDING_REVIEW',legacyReviewStatus:raw.reviewStatus??null}});updated++;
+   await tx.question.update({where:{legacyId,visibility:'SYSTEM'},data:{...content,contentHash,revision:{increment:1},reviewState:'PENDING_REVIEW',legacyReviewStatus:raw.reviewStatus??null}});updated++;
   }else{
-   await tx.question.create({data:{legacyId,subject:'math',...content,contentHash,reviewState:'LEGACY_UNVERIFIED',legacyReviewStatus:raw.reviewStatus??null}});created++;
+   await tx.question.create({data:{visibility:'SYSTEM',legacyId,subject:'math',...content,contentHash,reviewState:'LEGACY_UNVERIFIED',legacyReviewStatus:raw.reviewStatus??null}});created++;
   }
  }
  return {total:all.length,created,unchanged,updated};
 }
 
 async function seedApprovedQuestion(tx:Prisma.TransactionClient, data:Prisma.QuestionUncheckedCreateInput){
- const where={legacyId:data.legacyId};
+ const where={legacyId:data.legacyId,visibility:'SYSTEM' as const};
  const previous=await tx.question.findUnique({where,select:{
   contentHash:true,reviewState:true,readingOrdinal:true
  }});
  if(!previous){
-  await tx.question.create({data});
+  await tx.question.create({data:{...data,visibility:'SYSTEM'}});
  }else if(previous.contentHash!==data.contentHash||previous.reviewState!==data.reviewState||previous.readingOrdinal!==(data.readingOrdinal??null)){
   await tx.question.update({where,data:{...data,revision:{increment:1}}});
  }
@@ -73,7 +73,7 @@ async function main(){
   for(const group of approved.reading){
    const {id,title,kind,passages}=group;
    const data={title,kind,passages,contentHash:group.qualityReview.contentHash};
-   await tx.readingGroup.upsert({where:{id},create:{id,...data},update:data});
+   await tx.readingGroup.upsert({where:{id,ownerId:null},create:{id,...data},update:data});
    for(const [readingOrdinal,item] of group.items.entries()){
     await seedApprovedQuestion(tx,{
      legacyId:`reading:${id}/${item.id}`,subject:'reading',text:item.prompt,options:item.options,correctIndex:item.answer,
