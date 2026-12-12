@@ -1,3 +1,5 @@
+import {publicReading,snapshotOf} from './attempt-review.js';
+import {figures,checkFiles} from './figures.js';
 import {Router,type RequestHandler,type Request,type Response} from 'express';
 import {createHash,randomUUID} from 'node:crypto';
 import {z} from 'zod';
@@ -43,7 +45,7 @@ function parse<T extends z.ZodType>(schema:T,value:unknown):z.output<T>{
 }
 function passageOf(q?:Q){
  const passages=q?.readingGroup?.passages as {text:string}[]|undefined;
- return passages?.[0]?.text??'';
+ return passages?.map(x=>x.text).join('\n\n')??'';
 }
 function input(q:Q):Input{
  // The existing non-null integer column uses -1 only for incomplete private drafts.
@@ -52,10 +54,17 @@ function input(q:Q):Input{
 export function fingerprint(course:string,passage:string,q:Input){
  return hash([course,passage,q.text,q.options,q.correctIndex,q.explanation]);
 }
+function validFigures(q:Q,data:Input){
+ try{
+  const refs=figures([passageOf(q),data.text,...data.options]);
+  return refs.length===q.assets.length&&refs.every(({id,altText},ordinal)=>q.assets.some(a=>
+   a.ordinal===ordinal&&a.kind==='STUDENT_PNG'&&!a.documentId&&a.storageKey===q.id+'/'+id+'/'+ordinal&&a.altText===altText));
+ }catch{return false}
+}
 function complete(p:Paper,q:Q){
  const data=input(q);
  return q.ownerId===p.teacherId && q.visibility==='PRIVATE' && q.subject===p.subject &&
-  q.questionType==='MULTIPLE_CHOICE' && q.assets.length===0 &&
+  q.questionType==='MULTIPLE_CHOICE' && validFigures(q,data) &&
   (p.subject!=='reading'||Boolean(passageOf(q).trim())) &&
   question.safeParse(data).success && data.correctIndex!==null && Boolean(data.explanation.trim()) &&
   q.contentHash===fingerprint(p.subject,passageOf(q),data);
@@ -64,6 +73,10 @@ function approved(p:Paper,q:Q){
  const log=q.reviews[0];
  return complete(p,q)&&q.reviewState==='APPROVED'&&log?.decision==='APPROVED'&&
   log.reviewerId===p.teacherId&&log.revision===q.revision&&log.contentHash===q.contentHash;
+}
+async function checkPaperFiles(p:Paper){
+ const ids=p.items.flatMap(({question})=>question.assets.map(a=>a.storageKey.split('/')[1]));
+ if(ids.length)await checkFiles(p.teacherId,ids);
 }
 export async function approvedPaper(tx:Prisma.TransactionClient,teacherId:string,id:string,revision:number){
  // Serialise with edits, reordering and archiving before reading the items.
@@ -74,6 +87,7 @@ export async function approvedPaper(tx:Prisma.TransactionClient,teacherId:string
     !paper.items.length||!paper.items.every(i=>approved(paper,i.question))){
   fail(409,'Paper changed or needs review. Refresh and select an approved version.');
  }
+ await checkPaperFiles(paper);
  return paper;
 }
 
@@ -87,9 +101,10 @@ function pdfInfo(p:Paper){
 }
 function view(p:Paper,preview=false){
  const {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes}=p;
- return {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,pdf:preview?undefined:pdfInfo(p),jobId:preview?undefined:p.jobs[0]?.id,
+ return {...(preview?{contentVersion:2,readingGroup:p.items.length?
+   publicReading(snapshotOf(p.items[0].question).readingGroup):undefined}:{}),id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,pdf:preview?undefined:pdfInfo(p),jobId:preview?undefined:p.jobs[0]?.id,
   passage:passageOf(p.items[0]?.question),
-  questions:p.items.map(({question:q})=>preview?{text:q.text,options:q.options}:
+  questions:p.items.map(({question:q})=>preview?{...(q.assets.length?{questionId:q.id}:{}),text:q.text,options:q.options}:
    {...input(q),...(q.sourceDocumentId?{pdf:q.validationResult,answerSource:q.answerSource}:{}),approved:approved(p,q)})};
 }
 async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,data:z.infer<typeof draft>){
@@ -114,6 +129,8 @@ async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,
   const contentHash=fingerprint(data.subject,passage,item);
   let questionId=previous?.id;
   if(copy||!previous||previous.contentHash!==contentHash){
+   const refs=figures([passage,item.text,...item.options]);
+   await checkFiles(p.teacherId,refs.map(r=>r.id));
    const created=await tx.question.create({data:{
     legacyId:'private:'+randomUUID(),ownerId:p.teacherId,visibility:'PRIVATE',sourceType:previous?.sourceDocumentId?'PDF':'MANUAL',
     sourceDocumentId:previous?.sourceDocumentId,validationResult:previous?.sourceDocumentId?previous.validationResult as Prisma.InputJsonValue:undefined,
@@ -123,6 +140,9 @@ async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,
     answerSource:item.correctIndex===null?null:previous?.sourceDocumentId&&previous.correctIndex===item.correctIndex&&JSON.stringify(previous.options)===JSON.stringify(item.options)?previous.answerSource:'TEACHER_PROVIDED'
    }});
    questionId=created.id;
+   if(refs.length)await tx.questionAsset.createMany({data:refs.map(({id,altText},ordinal)=>({
+    teacherId:p.teacherId,questionId:created.id,ordinal,altText,kind:'STUDENT_PNG',storageKey:created.id+'/'+id+'/'+ordinal
+   }))});
   }
   await tx.teacherPaperItem.create({data:{paperId:targetId,teacherId:p.teacherId,questionId:questionId!,ordinal,
    sourcePage:link?.sourcePage,sourceQuestionNumber:link?.sourceQuestionNumber}});
@@ -202,6 +222,7 @@ function mutate(action:Action){
    if(action==='review')update.status='IN_REVIEW';
    if(action==='approve'){
     if(!p.items.length||!p.items.every(i=>approved(p,i.question)))fail(400,'Review every question first.');
+    await checkPaperFiles(p);
     update.status='READY';
     update.approvedAt=new Date();
    }

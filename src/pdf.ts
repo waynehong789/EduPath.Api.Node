@@ -7,7 +7,7 @@ import {promisify} from 'node:util';
 import {z} from 'zod';
 import {db} from './db.js';
 import {route,capacity,accepted} from './generation.js';
-import {fingerprint} from './papers.js';
+import {fingerprint,hash} from './papers.js';
 import {format,type Provider} from './ai-provider.js';
 import {createProvider,providerSettings} from './providers.js';
 import type {GenerationJob,TeacherPaper} from '@prisma/client';
@@ -100,20 +100,25 @@ export async function importPdf(job:GenerationJob & {paper:TeacherPaper},provide
  const config=job.requestConfig as {useAI?:boolean;provider?:string;start:number;end:number;answers:string};
  const usage={calls:0,tokens:0,elapsedMs:0};
  const started=Date.now();
+ let passages:{label:string;text:string}[]=[];
  let rows:Row[]=[],issues:string[]=[];
  const solutions=new Map<Row,{index:number;solution:string}>();
  try{
   const d=await db.uploadedDocument.findFirstOrThrow({where:live(teacherId,documentId!)});
   const result=JSON.parse((await decode(d.storageKey,'extract',String(config.start),String(config.end),config.answers)).toString());
   rows=result.questions;
+  if(paper.subject==='reading')passages=result.passages??[];
   issues=result.issues;
   if(rows.length>150)throw Error();
  }catch{
   rows=[];
   issues=['Pages '+config.start+'–'+config.end+' unavailable. Check the original, decoder and range.'];
  }
- // Send only the visible question and choices. Never send the key or original.
- const useAI=config.useAI===true; // Absent consent also disables AI on older queued jobs.
+ const passage=passages.map(p=>p.text).join('\n\n');
+ if(passage)issues.push('Check the shared passage against every page. Remove instructions, annotations and answers.');
+ // Only question stems and choices are covered by the existing solver consent.
+ if(passage&&config.useAI)issues.push('Check reading answers manually. Shared source pages are excluded from AI requests.');
+ const useAI=config.useAI===true&&!passage; // Absent consent also disables AI on older queued jobs.
  for(let i=0;useAI&&i<rows.length&&Date.now()-started<165000;i+=10){
   const batch=rows.slice(i,i+10);
   if(!await db.generationJob.count({where:{id:job.id,status:'PROCESSING',leaseUntil:job.leaseUntil}}))return true;
@@ -146,6 +151,9 @@ export async function importPdf(job:GenerationJob & {paper:TeacherPaper},provide
   // No question can have been reviewed, edited or assigned at this revision.
   const prefix='pdf:'+job.id+':';
   await tx.question.deleteMany({where:{ownerId:teacherId,sourceDocumentId:documentId,legacyId:{startsWith:prefix},reviewState:'PENDING_REVIEW'}});
+  const readingGroupId=passage&&rows.length?randomUUID():null;
+  if(readingGroupId)await tx.readingGroup.create({data:{id:readingGroupId,ownerId:teacherId,
+   title:'Reading passage',kind:'pdf',passages,contentHash:hash(passage)}});
   for(const [ordinal,row] of rows.entries()){
    const {number,section,page,keys,boxes,text,options}=row;
    const ai=solutions.get(row);
@@ -159,7 +167,8 @@ export async function importPdf(job:GenerationJob & {paper:TeacherPaper},provide
     correctIndex:correctIndex??-1,explanation,reviewState:'PENDING_REVIEW',
     answerSource:correctIndex===null?null:key!==undefined?'PDF_EXTRACTED':'AI_GENERATED',
     validationResult:{page,section,number,keys,boxes,suggestion:ai?.index??null},
-    contentHash:fingerprint(paper.subject,'',{text,options,correctIndex,explanation})}});
+    readingGroupId,readingOrdinal:readingGroupId?ordinal:null,
+    contentHash:fingerprint(paper.subject,passage,{text,options,correctIndex,explanation})}});
    await tx.teacherPaperItem.create({data:{teacherId,paperId:paper.id,ordinal,questionId:q.id,
     sourcePage:page,sourceQuestionNumber:String(number)}});
   }

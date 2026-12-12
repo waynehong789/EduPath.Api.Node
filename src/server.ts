@@ -1,3 +1,4 @@
+import {figureRoutes} from './figures.js';
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -22,6 +23,7 @@ const origin=process.env.FRONTEND_ORIGIN||'http://localhost:5173';
 app.use(cors({origin:origin.split(',').map(s=>s.trim())}));app.use(express.json({limit:'512kb'}));
 app.get('/api/health',(_req,res)=>res.json({status:'ok'}));
 app.use('/api',auth);
+app.use('/api/figures',figureRoutes);
 app.use('/api/family',familyRoutes);
 app.use('/api/classrooms',classroomRoutes);
 app.use('/api/writing',writingRoutes);
