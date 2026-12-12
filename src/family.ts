@@ -2,7 +2,7 @@ import {createHash, randomBytes} from 'node:crypto';
 import {Router, type Request, type Response, type NextFunction} from 'express';
 import {z} from 'zod';
 import {db} from './db.js';
-import {sharedAttemptReview} from './attempt-review.js';
+import {sharedAttemptReview,visibleAttempts} from './attempt-review.js';
 
 export const familyRoutes = Router();
 const route = (handler: (req: Request, res: Response) => Promise<unknown>) =>
@@ -91,7 +91,7 @@ familyRoutes.get('/links/:id/results', route(async (req, res) => {
   return res.status(404).json({error: 'Approved link not found.'});
  }
  const results = await db.attempt.findMany({
-  where: {status: {in: ['SUBMITTED', 'EXPIRED']}, user: {parentLinks: {some: approvedLink}}},
+  where: {...visibleAttempts(),status: {in: ['SUBMITTED', 'EXPIRED']}, user: {parentLinks: {some: approvedLink}}},
   orderBy: {submittedAt: 'desc'},
   take: 100,
   select: {id: true, subject: true, mode: true, score: true, total: true, submittedAt: true}
