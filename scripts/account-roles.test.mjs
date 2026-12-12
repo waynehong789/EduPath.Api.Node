@@ -312,8 +312,7 @@ test('authenticated account registration and role boundaries', {timeout: 30000},
    assert.ok(mine.every(task => task.status === 'NOT_STARTED'));
    const myClassTask = mine.find(task => task.title === input.title);
    const progress = async assignmentId => {
-    const {assignments} = await (await call(teacher, path)).json();
-    return assignments.find(assignment => assignment.id === assignmentId).recipients;
+    return (await (await call(teacher, '/assignments/'+assignmentId+'/report')).json()).students;
    };
    const start = (student, recipient) => call(student, `/assignments/${recipient}/start`, {});
    assert.equal((await start(students[1], myClassTask.id)).status, 404);

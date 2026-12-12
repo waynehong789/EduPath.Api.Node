@@ -145,6 +145,68 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  await call(teacher,path,{subject:'math',mode:'DAILY',title:'Legacy',dueAt:original.dueAt},201);
  const legacy=(await tasks(early)).find(t=>t.mode==='DAILY');
  assert.equal((await start(early,legacy.id,201)).items.length,12);
+ const history='/assignments/'+x.assignment.id+'/report';
+ await call(early,history,undefined,403);
+ const old=await call(teacher,history);
+ assert.equal(old.revision,original.revision);
+ assert.equal(old.counts.SUBMITTED,1);
+ assert.equal(old.questions[4].correct,1);
+ assert.equal((await call(teacher,history+'/'+first.id)).items[4].text,sample[4].text);
+ await call(other,history,undefined,404);
+ await call(other,history+'/'+first.id,undefined,404);
+
+ const users=await Promise.all(Array.from({length:5},()=>user()));
+ const members=await Promise.all(users.map(u=>join(a,u)));
+ const bank=await db.question.findMany({where:{visibility:'SYSTEM',subject:'thinking'},take:10,
+  select:{text:true,options:true,correctIndex:true,explanation:true}});
+ await edit(bank.map((q,i)=>({...q,id:paper.questions[i]?.id})));
+ await approve();
+ const receipt=await call(teacher,path,{...payload(),memberIds:members.map(m=>m.id)},201);
+ const report='/assignments/'+receipt.assignment.id+'/report';
+ const empty=await call(teacher,report);
+ assert.equal(empty.average,null);
+ assert.equal(empty.questions[0].received,0);
+ const ids=await Promise.all(users.map(async u=>(await tasks(u))[0].id));
+ for(const [i,u] of users.slice(0,4).entries()){
+  const attempt=await start(u,ids[i],201);
+  if(i===3)await db.attempt.update({where:{id:attempt.id},data:{deadlineAt:new Date(0)}});
+  if(i>=2)continue;
+  const url='/attempts/'+attempt.id;
+  for(const item of attempt.items.slice(0,i?6:8)){
+   await call(u,url+'/answers',{questionId:item.questionId,selectedIndex:bank[item.ordinal].correctIndex},200,'PATCH');
+  }
+  await call(u,url+'/submit',{});
+  await call(u,url+'/submit',{});
+ }
+ const result=await call(teacher,report);
+ assert.deepEqual(result.counts,{SUBMITTED:2,OVERDUE:1,IN_PROGRESS:1,NOT_STARTED:1});
+ assert.equal(result.completion,0.4);
+ assert.equal(result.total,10);
+ assert.equal(result.average,7);
+ assert.equal(result.scored,2);
+ assert.deepEqual(result.students.map(s=>s.score).filter(s=>s!==null).sort(),[6,8]);
+ assert.equal(result.skills.reduce((sum,s)=>sum+s.received,0),20);
+ assert.equal(result.skills.reduce((sum,s)=>sum+s.correct,0),14);
+ assert.equal(result.skills.length,new Set(result.questions.map(q=>q.skill)).size);
+ const q=result.questions[6];
+ assert.deepEqual([q.correct,q.received,q.unanswered],[1,2,1]);
+ const raw=await db.attempt.findMany({where:{assignmentRecipient:{assignmentId:receipt.assignment.id},status:'SUBMITTED'},include:{items:true}});
+ assert.equal(raw.flatMap(a=>a.items).filter(i=>i.selectedIndex===i.snapshot.correctIndex).length/raw.length,result.average);
+ await call(teacher,report+'/'+ids[2],undefined,404);
+ await call(teacher,report+'/'+first.id,undefined,404);
+ await db.classroomStudent.delete({where:{id:members[0].id}});
+ await call(teacher,report+'/'+ids[0],undefined,404);
+ const reduced=await call(teacher,report);
+ assert.equal(reduced.average,6);
+ assert.equal(reduced.students.length,4);
+ assert.ok(!JSON.stringify(reduced).includes(users[0].displayName));
+ const summary=(await call(teacher,path)).assignments.find(a=>a.id===receipt.assignment.id);
+ assert.deepEqual([summary.visible,summary.submitted,summary.recipients],[4,1,undefined]);
+ const job={teacherId:teacher.id,paperId:paper.id,paperRevision:paper.revision,jobType:'AI',requestConfig:{},usage:{tokens:45,calls:2},generatedCount:3};
+ await db.generationJob.createMany({data:[job,{...job,createdAt:new Date(0)}]});
+ const usage='/assignments/usage?from=2001-01-01T00:00:00Z&to=2099-01-01T00:00:00Z';
+ assert.deepEqual(await call(teacher,usage),{jobs:1,questions:3,calls:2,tokens:45});
+ assert.equal((await call(other,usage)).jobs,0);
 });
 
 test('nested reading data uses an explicit student projection',()=>{
