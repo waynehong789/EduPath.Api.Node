@@ -79,6 +79,88 @@ assignmentRoutes.use((req, res, next) => {
  next();
 });
 
+assignmentRoutes.get('/usage', route(async(req,res)=>{
+ const actor=req.actor!;
+ if(actor.role!=='TEACHER')return res.status(403).json({error:'Teachers only.'});
+ const range=z.object({from:z.string().datetime(),to:z.string().datetime()}).safeParse(req.query);
+ if(!range.success)return res.status(400).json({error:'Invalid dates.'});
+ const gte=new Date(range.data.from),lt=new Date(range.data.to);
+ if(!(gte<lt))return res.status(400).json({error:'Invalid date order.'});
+ const jobs=await db.generationJob.findMany({where:{teacherId:actor.id,createdAt:{gte,lt}},
+  select:{generatedCount:true,usage:true}});
+ const totals={jobs:jobs.length,questions:0,calls:0,tokens:0};
+ for(const job of jobs){
+  totals.questions+=job.generatedCount;
+  const usage=job.usage as {calls?:number;tokens?:number}|null;
+  totals.calls+=usage?.calls??0;
+  totals.tokens+=usage?.tokens??0;
+ }
+ return res.json(totals);
+}));
+
+assignmentRoutes.get('/:id/report',route(async(req,res)=>{
+ const actor=req.actor!;
+ if(actor.role!=='TEACHER')return res.status(403).json({error:'Teachers only.'});
+ const a=await db.assignment.findFirst({
+  where:{id:req.params.id,classroom:{teacherId:actor.id}},
+  select:{paper:true,dueAt:true,teacherPaperRevision:true,recipients:{
+   where:{membership:{is:approvedMembership}},
+   select:{id:true,membership:{select:{student:{select:{displayName:true}}}},
+    attempt:{select:{...attemptFields,items:{select:{ordinal:true,questionId:true,selectedIndex:true,isCorrect:true}}}}}
+  }}
+ });
+ if(!a)return res.status(404).json({error:'Assignment unavailable.'});
+ const now=new Date();
+ const paper=a.paper as unknown as Snap[];
+ const total=paper.reduce((sum,q)=>sum+(q.marks??1),0);
+ const questions=paper.map(q=>({skill:q.skill,received:0,correct:0,unanswered:0}));
+ const counts={SUBMITTED:0,OVERDUE:0,NOT_STARTED:0,IN_PROGRESS:0};
+ let scored=0,sum=0;
+ const students=a.recipients.map(({id,membership,attempt})=>{
+  const status=progress(a.dueAt,attempt,now);
+  counts[status]++;
+  let score=null;
+  if(attempt?.status==='SUBMITTED'){
+   if(attempt.total===total && total>0 && attempt.score!==null && attempt.score>=0 && attempt.score<=total){
+    score=attempt.score;
+    sum+=score;
+    scored++;
+   }
+   for(const item of attempt.items){
+    if(paper[item.ordinal]?.questionId!==item.questionId)continue;
+    const row=questions[item.ordinal];
+    row.received++;
+    if(item.selectedIndex===null)row.unanswered++;
+    else if(item.isCorrect)row.correct++;
+   }
+  }
+  return {id,displayName:membership!.student.displayName,status,score};
+ });
+ const bySkill=new Map<string,typeof questions[number]>();
+ for(const row of questions){
+  const group=bySkill.get(row.skill)??{skill:row.skill,received:0,correct:0,unanswered:0};
+  group.received+=row.received;
+  group.correct+=row.correct;
+  group.unanswered+=row.unanswered;
+  bySkill.set(row.skill,group);
+ }
+ return res.json({revision:a.teacherPaperRevision,counts,students,questions,skills:[...bySkill.values()],total,scored,
+  average:scored?sum/scored:null,completion:students.length?counts.SUBMITTED/students.length:null});
+}));
+
+assignmentRoutes.get('/:id/report/:recipient',route(async(req,res)=>{
+ const actor=req.actor!;
+ if(actor.role!=='TEACHER')return res.status(403).json({error:'Teachers only.'});
+ const attempt=await db.attempt.findFirst({
+  where:{status:'SUBMITTED',assignmentRecipient:{is:{
+   id:req.params.recipient,assignmentId:req.params.id,membership:{is:approvedMembership},
+   assignment:{classroom:{teacherId:actor.id}}
+  }}},include:orderedItems
+ });
+ if(!attempt)return res.status(404).json({error:'Submission unavailable.'});
+ return res.json(toAttempt(attempt,true));
+}));
+
 assignmentRoutes.get('/classrooms/:id', route(async (req, res) => {
  const actor = req.actor!;
  if (actor.role !== 'TEACHER') return res.status(403).json({error: 'Only teachers can view classroom assignments.'});
@@ -87,19 +169,14 @@ assignmentRoutes.get('/classrooms/:id', route(async (req, res) => {
   select: {assignments: {orderBy: {createdAt: 'desc'}, select: {
    ...assignmentFields,
    recipients: {where: {membership: {is: approvedMembership}}, select: {
-    id: true, membership: {select: {student: {select: {displayName: true}}}},
-    attempt: {select: attemptFields}
+    attempt: {select: {status:true}}
    }}
   }}}
  });
  if (!classroom) return res.status(404).json({error: 'Classroom not found.'});
- const now = new Date();
  const assignments = classroom.assignments.map(({recipients, ...assignment}) => ({
-  ...assignment,
-  recipients: recipients.map(({id, membership, attempt}) => ({
-   id, displayName: membership!.student.displayName, status: progress(assignment.dueAt, attempt, now),
-   score: attempt?.score ?? null, total: attempt?.total ?? null
-  }))
+  ...assignment, visible: recipients.length,
+  submitted: recipients.filter(r=>r.attempt?.status==='SUBMITTED').length
  }));
  const {tests} = await assessmentCatalog();
  const papers=await db.teacherPaper.findMany({
