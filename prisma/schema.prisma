@@ -28,6 +28,7 @@ enum AttemptStatus {
 }
 
 enum TestMode {
+ CUSTOM
  FULL
  DAILY
  REVISION
@@ -204,6 +205,9 @@ model Assignment {
  teacherPaperId String?
  teacherPaperRevision Int?
  paperOwnerId String?
+ requestKey String?
+ requestHash String?
+ @@unique([paperOwnerId,requestKey])
  paperClass Classroom? @relation("PaperClass",fields:[classroomId,paperOwnerId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
  teacherPaper TeacherPaper? @relation(fields:[teacherPaperId,paperOwnerId],references:[id,teacherId],onDelete:Restrict,onUpdate:Restrict)
 }

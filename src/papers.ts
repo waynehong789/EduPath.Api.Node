@@ -65,6 +65,18 @@ function approved(p:Paper,q:Q){
  return complete(p,q)&&q.reviewState==='APPROVED'&&log?.decision==='APPROVED'&&
   log.reviewerId===p.teacherId&&log.revision===q.revision&&log.contentHash===q.contentHash;
 }
+export async function approvedPaper(tx:Prisma.TransactionClient,teacherId:string,id:string,revision:number){
+ // Serialise with edits, reordering and archiving before reading the items.
+ await tx.$queryRaw`SELECT id FROM "TeacherPaper" WHERE id=${id} AND "teacherId"=${teacherId} FOR SHARE`;
+ const paper=await tx.teacherPaper.findFirst({where:{id,teacherId},include});
+ if(!paper)fail(404,'Paper not found.');
+ if(paper.status!=='READY'||paper.revision!==revision||!paper.approvedAt||
+    !paper.items.length||!paper.items.every(i=>approved(paper,i.question))){
+  fail(409,'Paper changed or needs review. Refresh and select an approved version.');
+ }
+ return paper;
+}
+
 function view(p:Paper,preview=false){
  const {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes}=p;
  return {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,

@@ -2,7 +2,10 @@ import {Router, type Request, type Response, type NextFunction} from 'express';
 import {z} from 'zod';
 import {db} from './db.js';
 import {assessmentCatalog, assessmentPaper, assessmentSchema} from './assessment-bank.js';
-import {toAttempt, type Snap} from './attempt-review.js';
+import {createHash} from 'node:crypto';
+import {finalize} from './attempt-state.js';
+import {approvedPaper} from './papers.js';
+import {toAttempt, snapshotOf, type Snap} from './attempt-review.js';
 
 export const assignmentRoutes = Router();
 const route = (handler: (req: Request, res: Response) => Promise<unknown>) =>
@@ -13,8 +16,51 @@ const createSchema = z.strictObject({
  dueAt: z.iso.datetime({offset: true}),
  memberIds: z.array(z.string().min(1)).min(1).optional()
 });
+const customSchema=createSchema.omit({subject:true,mode:true}).extend({
+ sourceType:z.literal('TEACHER_PAPER'),paperId:z.string().min(1),
+ revision:z.number().int().positive(),durationMinutes:z.number().int().min(1).max(600),
+ requestKey:z.string().uuid()
+});
+
+async function assignCustom(teacherId:string,classroomId:string,input:z.infer<typeof customSchema>){
+ const {paperId,revision,requestKey,title,durationMinutes}=input;
+ const dueAt=new Date(input.dueAt);
+ const selected=input.memberIds?[...new Set(input.memberIds)].sort():undefined;
+ const requestHash=createHash('sha256').update(JSON.stringify([
+  classroomId,paperId,revision,title,dueAt,durationMinutes,selected
+ ])).digest('hex');
+ return db.$transaction(async tx=>{
+  // A retry waits for the original commit, then returns its receipt even if the paper has since changed.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${teacherId+':'+requestKey},0))`;
+  const prior=await tx.assignment.findUnique({
+   where:{paperOwnerId_requestKey:{paperOwnerId:teacherId,requestKey}},select:{id:true,requestHash:true}
+  });
+  if(prior)return prior.requestHash===requestHash
+   ?{status:200,body:{assignment:{id:prior.id}}}
+   :{status:409,body:{error:'Request key already used for a different assignment.'}};
+  const room=await tx.classroom.findFirst({where:{id:classroomId,teacherId},select:{id:true}});
+  if(!room)return {status:404,body:{error:'Classroom not found.'}};
+  const p=await approvedPaper(tx,teacherId,paperId,revision);
+  const members=await tx.$queryRaw<{id:string}[]>`
+   SELECT id FROM "ClassroomStudent" WHERE "classroomId"=${classroomId}
+    AND "approvedAt" IS NOT NULL ORDER BY id FOR SHARE`;
+  const chosen=selected?members.filter(m=>selected.includes(m.id)):members;
+  if(!chosen.length||(selected&&selected.length!==chosen.length))
+   return {status:400,body:{error:'Choose approved students from this classroom.'}};
+  if(dueAt<=new Date())return {status:400,body:{error:'Choose a deadline in the future.'}};
+  const assignment=await tx.assignment.create({select:{id:true},data:{
+   classroomId,title,dueAt,minutes:durationMinutes,subject:p.subject,mode:'CUSTOM',
+   teacherPaperId:p.id,teacherPaperRevision:p.revision,paperOwnerId:teacherId,requestKey,requestHash,
+   paper:p.items.map(({question,marks,ordinal})=>({...snapshotOf(question),marks,ordinal,
+    revision:question.revision,materialHash:question.readingGroup?.contentHash??null})),
+   recipients:{create:chosen.map(m=>({membershipId:m.id}))}
+  }});
+  return {status:201,body:{assignment}};
+ });
+}
+
 const attemptFields = {id: true, status: true, deadlineAt: true, score: true, total: true} as const;
-const assignmentFields = {id: true, title: true, subject: true, mode: true, dueAt: true} as const;
+const assignmentFields = {id: true, title: true, subject: true, mode: true, dueAt: true, minutes:true, teacherPaperRevision:true} as const;
 const approvedMembership = {approvedAt: {not: null}} as const;
 const orderedItems = {items: {orderBy: {ordinal: 'asc' as const}}};
 
@@ -56,12 +102,23 @@ assignmentRoutes.get('/classrooms/:id', route(async (req, res) => {
   }))
  }));
  const {tests} = await assessmentCatalog();
- return res.json({assignments, tests});
+ const papers=await db.teacherPaper.findMany({
+  where:{teacherId:actor.id,status:'READY',approvedAt:{not:null}},
+  select:{id:true,title:true,revision:true,durationMinutes:true,subject:true,_count:{select:{items:true}}},
+  orderBy:{updatedAt:'desc'}
+ });
+ return res.json({assignments, tests, papers});
 }));
 
 assignmentRoutes.post('/classrooms/:id', route(async (req, res) => {
  const actor = req.actor!;
  if (actor.role !== 'TEACHER') return res.status(403).json({error: 'Only teachers can assign assessments.'});
+ if(req.body?.sourceType==='TEACHER_PAPER'){
+  const parsed=customSchema.safeParse(req.body);
+  if(!parsed.success)return res.status(400).json({error:'Check the paper version, time, title and recipients.'});
+  const result=await assignCustom(actor.id,req.params.id,parsed.data);
+  return res.status(result.status).json(result.body);
+ }
  const parsed = createSchema.safeParse(req.body);
  if (!parsed.success) return res.status(400).json({error: 'Enter a title, assessment, deadline and valid recipients.'});
  const {title, subject, mode, memberIds} = parsed.data;
@@ -123,7 +180,7 @@ assignmentRoutes.post('/:id/start', route(async (req, res) => {
   if (dueAt <= now) return {status: 409} as const;
   const questions = paper as unknown as Snap[];
   const attempt = await tx.attempt.create({
-   data: {assignmentRecipientId: row.id, userId: actor.id, subject, mode, total: questions.length, startedAt: now,
+   data: {assignmentRecipientId: row.id, userId: actor.id, subject, mode, total: questions.reduce((sum,q)=>sum+(q.marks??1),0), startedAt: now,
     deadlineAt: new Date(Math.min(dueAt.getTime(), now.getTime() + minutes * 60000)),
     items: {create: questions.map((snapshot, ordinal) => ({questionId: snapshot.questionId, ordinal, snapshot}))}},
    include: orderedItems
@@ -132,5 +189,7 @@ assignmentRoutes.post('/:id/start', route(async (req, res) => {
  });
  if (result.status === 404) return res.status(404).json({error: 'Assigned task not found.'});
  if (result.status === 409) return res.status(409).json({error: 'The deadline for this task has passed.'});
- return res.status(result.status).json(toAttempt(result.attempt, result.attempt.status !== 'IN_PROGRESS'));
+ const attempt=result.attempt.status==='IN_PROGRESS'&&result.attempt.deadlineAt<=new Date()
+  ?await finalize(result.attempt.id,actor.id,'EXPIRED'):result.attempt;
+ return res.status(result.status).json(toAttempt(attempt,attempt.status!=='IN_PROGRESS'));
 }));

@@ -3,9 +3,9 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import {z} from 'zod';
-import type {Prisma} from '@prisma/client';
+import {ownedAttempt,lockOwnedAttempt,finalize} from './attempt-state.js';
 import {db} from './db.js';
-import {toAttempt,type Snap} from './attempt-review.js';
+import {toAttempt,visibleAttempts,type Snap} from './attempt-review.js';
 import {auth} from './auth.js';
 import {familyRoutes} from './family.js';
 import {classroomRoutes} from './classrooms.js';
@@ -70,13 +70,6 @@ app.use(['/api/tests','/api/attempts','/api/me/results'],(req,res,next)=>{
 });
 
 const answerSchema=z.object({questionId:z.string().min(1),selectedIndex:z.number().int().min(0).nullable()});
-async function ownedAttempt(id:string,userId:string,client:Prisma.TransactionClient=db){
- return client.attempt.findFirst({where:{id,userId},include:{items:{orderBy:{ordinal:'asc'}}}});
-}
-async function lockOwnedAttempt(tx:Prisma.TransactionClient,id:string,userId:string){
- await tx.$queryRaw`SELECT "id" FROM "Attempt" WHERE "id" = ${id} AND "userId" = ${userId} FOR UPDATE`;
- return ownedAttempt(id,userId,tx);
-}
 app.get('/api/tests',asyncRoute(async(_req,res)=>res.json(await assessmentCatalog())));
 app.post('/api/attempts',asyncRoute(async(req,res)=>{
  const parsed=assessmentSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Invalid subject or mode'});
@@ -111,26 +104,13 @@ app.patch('/api/attempts/:id/answers',asyncRoute(async(req,res)=>{
  if(result)return res.status(result.status).json({error:result.error});
  return res.json({ok:true,questionId,selectedIndex});
 }));
-async function finalize(id:string,userId:string,status:'SUBMITTED'|'EXPIRED'){
- return db.$transaction(async tx=>{
-  const a=await lockOwnedAttempt(tx,id,userId);
-  if(!a)throw Object.assign(new Error('Attempt not found'),{httpStatus:404});
-  if(a.status!=='IN_PROGRESS')return a;
-  const submittedAt=new Date();
-  const finalStatus=a.deadlineAt<=submittedAt?'EXPIRED':status;
-  const score=a.items.filter(i=>i.selectedIndex!==null&&i.selectedIndex===(i.snapshot as Snap).correctIndex).length;
-  const answered=a.items.filter(i=>i.selectedIndex!==null).length;
-  for(const item of a.items)await tx.attemptItem.update({where:{id:item.id},data:{isCorrect:item.selectedIndex!==null&&item.selectedIndex===(item.snapshot as Snap).correctIndex}});
-  return tx.attempt.update({where:{id},data:{status:finalStatus,submittedAt,score,answered},include:{items:{orderBy:{ordinal:'asc'}}}});
- });
-}
 app.post('/api/attempts/:id/submit',asyncRoute(async(req,res)=>{
  const a=await ownedAttempt(req.params.id,req.actor!.id);if(!a)return res.status(404).json({error:'Attempt not found'});
  const status=a.deadlineAt<=new Date()?'EXPIRED':'SUBMITTED';
  res.json(toAttempt(await finalize(a.id,req.actor!.id,status),true));
 }));
 app.get('/api/me/results',asyncRoute(async(req,res)=>{
- const attempts=await db.attempt.findMany({where:{userId:req.actor!.id,status:{in:['SUBMITTED','EXPIRED']}},orderBy:{submittedAt:'desc'},take:100,select:{id:true,subject:true,mode:true,status:true,score:true,answered:true,total:true,startedAt:true,submittedAt:true,deadlineAt:true}});
+ const attempts=await db.attempt.findMany({where:{...visibleAttempts(),userId:req.actor!.id,status:{in:['SUBMITTED','EXPIRED']}},orderBy:{submittedAt:'desc'},take:100,select:{id:true,subject:true,mode:true,status:true,score:true,answered:true,total:true,startedAt:true,submittedAt:true,deadlineAt:true}});
  res.json({results:attempts});
 }));
 app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{
@@ -138,4 +118,4 @@ app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{
  res.status(code).json({error:code===500?'Server error':String((err as Error).message)});
 });
 const port=Number(process.env.PORT||4000);
-app.listen(port,'0.0.0.0',()=>console.log(`EduPath API on ${port}; development auth=${process.env.DEV_AUTH_ENABLED==='true'}`));
+export const server=app.listen(port,process.env.NODE_ENV==='test'?'127.0.0.1':'0.0.0.0',()=>console.log(`EduPath API on ${port}; development auth=${process.env.DEV_AUTH_ENABLED==='true'}`));
