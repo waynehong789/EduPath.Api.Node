@@ -26,13 +26,13 @@ const query=z.strictObject({
 });
 const select={id:true,title:true,subject:true,status:true,sourceType:true,revision:true,
  yearLevel:true,durationMinutes:true} as const;
-const include={items:{orderBy:{ordinal:'asc'},include:{question:{include:{
+const include={jobs:{where:{jobType:'AI'},orderBy:{createdAt:'desc'},take:1,select:{id:true}},items:{orderBy:{ordinal:'asc'},include:{question:{include:{
  readingGroup:true,reviews:{orderBy:{createdAt:'desc'},take:1},assets:true
 }}}}} as const;
 type Paper=Prisma.TeacherPaperGetPayload<{include:typeof include}>;
 type Q=Paper['items'][number]['question'];
 type Input=z.infer<typeof question>;
-const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+export const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function fail(httpStatus:number,message:string):never{
  throw Object.assign(new Error(message),{httpStatus});
 }
@@ -49,7 +49,7 @@ function input(q:Q):Input{
  // The existing non-null integer column uses -1 only for incomplete private drafts.
  return {id:q.id,text:q.text,options:q.options as string[],correctIndex:q.correctIndex===-1?null:q.correctIndex,explanation:q.explanation};
 }
-function fingerprint(course:string,passage:string,q:Input){
+export function fingerprint(course:string,passage:string,q:Input){
  return hash([course,passage,q.text,q.options,q.correctIndex,q.explanation]);
 }
 function complete(p:Paper,q:Q){
@@ -79,7 +79,7 @@ export async function approvedPaper(tx:Prisma.TransactionClient,teacherId:string
 
 function view(p:Paper,preview=false){
  const {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes}=p;
- return {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,
+ return {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,jobId:preview?undefined:p.jobs[0]?.id,
   passage:passageOf(p.items[0]?.question),
   questions:p.items.map(({question:q})=>preview?{text:q.text,options:q.options}:
    {...input(q),approved:approved(p,q)})};
@@ -160,7 +160,7 @@ function mutate(action:Action){
    const where={teacherId,id};
    const p=await tx.teacherPaper.findFirst({where,include});
    if(!p)fail(404,'Paper not found.');
-   if(p.sourceType!=='MANUAL'||(p.status==='ARCHIVED'&&action!=='duplicate'))
+   if(!['MANUAL','AI'].includes(p.sourceType)||p.status==='PROCESSING'||(p.status==='ARCHIVED'&&action!=='duplicate'))
     fail(409,'This paper is read-only.');
    if(p.revision!==revision)fail(409,'Newer version available. Your edits are still here. Reopen the paper to reload.');
    if(action==='duplicate'){

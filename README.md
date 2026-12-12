@@ -27,6 +27,28 @@ On Windows PowerShell use `Copy-Item .env.example .env`. Configure `DATABASE_URL
 
 **Migration history note:** The earlier split repositories contained **no Prisma migration SQL**. This deliverable moves the actual schema into this repo and includes the migration lock; create and commit the initial migration using Prisma CLI against a **fresh** local database. For any database with existing tables/data, take a backup and baseline its current schema before running migrations. Never point `migrate dev` at production.
 
+## Teacher AI drafts
+
+The API and worker share PostgreSQL. No additional migration is required after Phase 03. Set `AI_PROVIDER=openai` in the API environment (default). Supported settings:
+
+| AI_PROVIDER | API model setting and default | Worker configuration |
+| --- | --- | --- |
+| openai | OPENAI_MODEL=gpt-4.1-mini | OPENAI_API_KEY |
+| gemini | GEMINI_MODEL=gemini-3.8-flash | GEMINI_API_KEY |
+| ollama | OLLAMA_MODEL=llama3.2 | OLLAMA_BASE_URL=http://127.0.0.1:11434 |
+
+Select an available model supporting structured JSON output. For Ollama, install the model on the worker host and start the local Ollama server. Only loopback URLs are accepted. Keep credentials out of Vite and version control.
+
+Restart the API and worker after changing configuration. The API records provider and model on each new job, including single-question regeneration. Retries retain the original selection. Older jobs without a provider use OpenAI. No automatic failover occurs. If switching for privacy reasons, cancel old jobs before changing the configuration.
+
+Build with `npm.cmd run build`. Run `npm.cmd start` and `npm.cmd run worker` in separate terminals in this directory. Rebuild and restart the worker after source changes. The web app uses **Create Paper → Generate with AI**. Review each generated question before approving the paper.
+
+The worker sends teaching parameters, generated content, existing stems and any shared reading passage needed for regeneration to the selected provider. Keep personal data out of these fields. Each batch of up to ten items may use three model calls for generation, independent solving and explanation review. Up to two automatic retries are available per job. Manual retry resumes the gap and resets the retry budget. Cancelling prevents further writes but an in-flight call may still incur charges. Usage counters reflect committed batches, not a billing ledger.
+
+If a task remains queued, check the worker process and its database connection. After a crash the lease expires in four minutes. For NOT_CONFIGURED, check the worker key or local endpoint, restart it and select **Retry missing questions**. Failed or incomplete jobs remain private drafts.
+
+For isolated integration tests, use a disposable seeded local database, set `EDUPATH_DISPOSABLE_DB=yes`, stop any other worker on that database and run `node --test scripts/ai-generation.test.mjs` after building. Tests inject synthetic responses and require no provider key.
+
 ## Deployments
 
 - `npm run db:deploy` applies reviewed, committed migrations using a restricted deployment job with network access to RDS.
