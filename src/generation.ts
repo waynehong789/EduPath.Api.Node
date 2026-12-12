@@ -6,16 +6,16 @@ import {db} from './db.js';
 import {generationInput,type Config} from './ai-provider.js';
 
 export const generationRoutes=Router();
-const route=(fn:(req:Request,res:Response)=>Promise<unknown>):RequestHandler=>(req,res,next)=>{
+export const route=(fn:(req:Request,res:Response)=>Promise<unknown>):RequestHandler=>(req,res,next)=>{
  res.set('Cache-Control','no-store');
  if(req.actor?.role!=='TEACHER')return res.status(403).json({error:'Teachers only.'});
  fn(req,res).catch(next);
 };
 const selection=providerSettings();
 const active=['QUEUED','PROCESSING','VALIDATING'] as const;
-export const jobFields={id:true,paperId:true,status:true,progress:true,requestedCount:true,generatedCount:true,
+export const jobFields={jobType:true,id:true,paperId:true,status:true,progress:true,requestedCount:true,generatedCount:true,
  retryCount:true,errorCode:true,paperRevision:true} as const;
-async function capacity(tx:Prisma.TransactionClient,teacherId:string){
+export async function capacity(tx:Prisma.TransactionClient,teacherId:string){
  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'ai:'+teacherId},0))`;
  const count=await tx.generationJob.count({where:{teacherId,status:{in:[...active]}}});
  if(count>=2)throw Object.assign(Error('Two generation jobs are already active.'),{httpStatus:429});
@@ -24,7 +24,7 @@ function enqueue(tx:Prisma.TransactionClient,teacherId:string,paperId:string,pap
  return tx.generationJob.create({data:{teacherId,paperId,paperRevision,jobType:'AI',
   requestConfig:{...config,provider:selection.provider},requestedCount:config.questionCount,model:selection.model},select:jobFields});
 }
-function accepted(res:Response,job:{id:string;paperId:string;status:string}){
+export function accepted(res:Response,job:{id:string;paperId:string;status:string}){
  return res.status(202).json({jobId:job.id,paperId:job.paperId,status:job.status});
 }
 generationRoutes.post('/papers/generate',route(async(req,res)=>{
@@ -60,7 +60,7 @@ generationRoutes.post('/papers/:id/questions/:qid/regenerate',route(async(req,re
 }));
 
 generationRoutes.get('/jobs/:id',route(async(req,res)=>{
- const job=await db.generationJob.findFirst({where:{id:req.params.id,teacherId:req.actor!.id,jobType:'AI'},select:jobFields});
+ const job=await db.generationJob.findFirst({where:{id:req.params.id,teacherId:req.actor!.id},select:jobFields});
  return job?res.json(job):res.status(404).json({error:'Job not found.'});
 }));
 generationRoutes.post('/jobs/:id/:action',route(async(req,res)=>{
@@ -70,7 +70,7 @@ generationRoutes.post('/jobs/:id/:action',route(async(req,res)=>{
   if(retry)await capacity(tx,teacherId);
   const id=req.params.id;
   await tx.$queryRaw`SELECT id FROM "GenerationJob" WHERE id=${id} AND "teacherId"=${teacherId} FOR UPDATE`;
-  const j=await tx.generationJob.findFirst({where:{id,teacherId,jobType:'AI'}});
+  const j=await tx.generationJob.findFirst({where:{id,teacherId}});
   if(!j)return null;
   const allowed:readonly string[]=retry?['PARTIALLY_COMPLETED','CANCELLED','FAILED']:active;
   if(!allowed.includes(j.status))return false;

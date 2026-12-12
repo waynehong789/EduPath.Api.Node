@@ -1,0 +1,64 @@
+import sys
+from pdf_import import pdf, check, extract
+
+def put(page, text, x=50, y=90):
+    page.insert_text((x,y), text, fontsize=18)
+
+# Synthetic arithmetic fixture. 2+2=4, not 5. The second column's 3+2=5, not 4.
+stem='1. What is 2 + 2?'
+choices='\nA. 4\nB. 5'
+full=stem+choices
+def sample(kind):
+    d=pdf.open()
+    p=d.new_page()
+    if kind in ('scan','rotate','mixed','blur'):
+        source=pdf.open()
+        temp=source.new_page()
+        put(temp,choices if kind=='mixed' else full)
+        scale=.09 if kind=='blur' else 2
+        pic=temp.get_pixmap(matrix=pdf.Matrix(scale,scale))
+        p.insert_image(p.rect,pixmap=pic)
+        if kind=='mixed':
+            put(p,stem)
+        if kind=='rotate':
+            p.set_rotation(90)
+    elif kind=='cross':
+        put(p,stem)
+        put(d.new_page(),choices.strip())
+    else:
+        put(p,full)
+        if kind=='columns':
+            put(p,'2. What is 3 + 2?'+choices,330)
+        if kind in ('key','duplicate'):
+            put(d.new_page(),'Answers\n1. A'+('\n1. B' if kind=='duplicate' else ''))
+        if kind=='limit':
+            for _ in range(50):
+                d.new_page()
+    return d.tobytes(encryption=pdf.PDF_ENCRYPT_AES_256,user_pw='test',owner_pw='owner') if kind=='encrypted' else d.tobytes()
+
+if __name__=='__main__':
+    if len(sys.argv)>1:
+        sys.stdout.buffer.write(sample(sys.argv[1]))
+        sys.exit()
+    for kind in ['text','columns','cross','key','duplicate','scan','rotate','mixed','blur','encrypted','limit']:
+        with pdf.open(stream=sample(kind),filetype='pdf') as doc:
+            if kind in ('encrypted','limit'):
+                try:
+                    check(doc)
+                except ValueError:
+                    continue
+                raise AssertionError(kind)
+            check(doc)
+            result=extract(doc,1,len(doc),'auto')
+            print(kind,[(q['text'],q['options'],q['keys']) for q in result['questions']],result['issues'],flush=True)
+            if kind=='blur':
+                assert result['issues']
+                continue
+            assert len(result['questions'])==(2 if kind=='columns' else 1)
+            for i,q in enumerate(result['questions']):
+                assert q['options']==['4','5']
+                assert q['text'].replace(' ','')=='Whatis'+str(2+i)+'+2?'
+            if kind=='duplicate':
+                assert result['issues'] and len(q['keys'])==2
+            if kind=='key':
+                assert q['keys']==[[2,0]]
