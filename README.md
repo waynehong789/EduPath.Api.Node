@@ -62,3 +62,19 @@ For isolated integration tests, use a disposable seeded local database, set `EDU
 `GET /api/health`, `GET /api/me`, `GET /api/tests`, `POST /api/attempts`, `GET /api/attempts/:id`, `PATCH /api/attempts/:id/answers`, `POST /api/attempts/:id/submit`, `GET /api/me/results`.
 
 Every attempt is scoped to its authenticated user. Question answers are returned only after submission/expiry, and snapshots preserve historical grading. Legacy questions are not automatically certified as independently reviewed.
+## Teacher PDF imports
+
+Run the API and worker from this directory with the same private filesystem and Python environment. Tested on 64-bit Windows with Python 3.12. Install the local decoder and OCR dependencies before enabling uploads.
+
+```powershell
+python -m pip install --target .venv/Lib/site-packages -r scripts/requirements-pdf.txt
+python scripts/test_pdf_import.py
+npm.cmd run build
+npm.cmd run worker
+```
+
+Set PDF_PYTHON to override the Python executable. PDF_STORE defaults to .private-pdf under the API working directory. Restrict access to the service accounts, keep the directory outside static hosting and use an encrypted volume. The API and worker need read/write access. The worker removes expired originals and cached page text hourly after 30 days. A teacher can delete them earlier. Drafts, source references and snapshots remain. Preview returns one authenticated, uncached PNG per request.
+
+Upload raw application/pdf to POST /api/teacher/documents, then send documentId, title, subject and optional start, end, answers (auto, yes or none), yearLevel and durationMinutes to POST /api/teacher/papers/from-pdf. Limits are 25 MiB, 50 pages, 150 questions, 2 GiB per decoder, 20 seconds for inspection or preview and 155 seconds for extraction. Use smaller ranges if processing times out. Retry before editing. Verify original numbering, every option, answers and missing material before confirming the source and approving questions.
+
+The extractor targets numbered English multiple-choice papers with A. or A) options and separate numbered keys. OCR runs locally. AI assistance is off by default. Only an explicit boolean useAI=true on POST /api/teacher/papers/from-pdf sends extracted stems and options to the configured solver. Retries keep the initial choice. Without AI, extracted keys are retained and teachers supply missing answers and explanations. Restart both the API and worker after upgrading. Use de-identified material. Review decoder licensing, process isolation, storage permissions and service capacity before production deployment.

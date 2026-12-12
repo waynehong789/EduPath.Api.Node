@@ -6,3 +6,7 @@ dist/
 .DS_Store
 coverage/
 *.log
+
+.venv/
+.private-pdf/
+__pycache__/

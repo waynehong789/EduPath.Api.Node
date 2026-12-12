@@ -1,3 +1,4 @@
+import {importPdf} from './pdf.js';
 import {randomUUID} from 'node:crypto';
 import {createProvider} from './providers.js';
 import {db} from './db.js';
@@ -8,7 +9,7 @@ async function claim(){
  return db.$transaction(async tx=>{
   const [row]=await tx.$queryRaw<{id:string;expired:boolean}[]>`
    SELECT id,status='PROCESSING' AS expired FROM "GenerationJob"
-   WHERE "jobType"='AI' AND (status='QUEUED' OR
+   WHERE "jobType" IN ('AI','PDF') AND (status='QUEUED' OR
     (status='PROCESSING' AND "leaseUntil"<=NOW()))
    ORDER BY "createdAt" FOR UPDATE SKIP LOCKED LIMIT 1`;
   if(!row)return null;
@@ -23,6 +24,7 @@ async function claim(){
 export async function workOnce(provider?:Provider){
  const job=await claim();
  if(!job)return false;
+ if(job.jobType==='PDF')return importPdf(job,provider);
  const {paper,teacherId,paperRevision,leaseUntil}=job;
  const config=job.requestConfig as unknown as Config & {provider?:string};
  const target=paper.items.find(i=>i.questionId===config.targetId);

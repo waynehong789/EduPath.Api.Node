@@ -26,7 +26,7 @@ const query=z.strictObject({
 });
 const select={id:true,title:true,subject:true,status:true,sourceType:true,revision:true,
  yearLevel:true,durationMinutes:true} as const;
-const include={jobs:{where:{jobType:'AI'},orderBy:{createdAt:'desc'},take:1,select:{id:true}},items:{orderBy:{ordinal:'asc'},include:{question:{include:{
+const include={jobs:{orderBy:{createdAt:'desc'},take:1,select:{id:true,documentId:true,usage:true,requestConfig:true,status:true}},items:{orderBy:{ordinal:'asc'},include:{question:{include:{
  readingGroup:true,reviews:{orderBy:{createdAt:'desc'},take:1},assets:true
 }}}}} as const;
 type Paper=Prisma.TeacherPaperGetPayload<{include:typeof include}>;
@@ -77,15 +77,23 @@ export async function approvedPaper(tx:Prisma.TransactionClient,teacherId:string
  return paper;
 }
 
+function pdfInfo(p:Paper){
+ const j=p.jobs[0];
+ if(p.sourceType!=='PDF'||!j)return;
+ const data=j.usage as {checked:boolean;issues:string[]}|null;
+ const range=j.requestConfig as {start:number;end:number;useAI?:boolean};
+ return {documentId:j.documentId,useAI:range.useAI,start:range.start,end:range.end,checked:data?.checked??false,
+  issues:data?.issues??[],available:['COMPLETED','PARTIALLY_COMPLETED'].includes(j.status)};
+}
 function view(p:Paper,preview=false){
  const {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes}=p;
- return {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,jobId:preview?undefined:p.jobs[0]?.id,
+ return {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,pdf:preview?undefined:pdfInfo(p),jobId:preview?undefined:p.jobs[0]?.id,
   passage:passageOf(p.items[0]?.question),
   questions:p.items.map(({question:q})=>preview?{text:q.text,options:q.options}:
-   {...input(q),approved:approved(p,q)})};
+   {...input(q),...(q.sourceDocumentId?{pdf:q.validationResult,answerSource:q.answerSource}:{}),approved:approved(p,q)})};
 }
 async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,data:z.infer<typeof draft>){
- const old=new Map(p.items.map(i=>[i.questionId,i.question]));
+ const old=new Map(p.items.map(i=>[i.questionId,i]));
  const ids=[...data.questions.flatMap(q=>q.id?[q.id]:[]),...data.removedIds];
  if(ids.length!==old.size||new Set(ids).size!==ids.length||ids.some(id=>!old.has(id)))
   fail(400,'Include every original question exactly once, including removals.');
@@ -101,20 +109,23 @@ async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,
  // Replace links atomically. Prior questions and their review evidence stay immutable.
  if(!copy)await tx.teacherPaperItem.deleteMany({where:{paperId:p.id,teacherId:p.teacherId}});
  for(const [ordinal,item] of data.questions.entries()){
-  const previous=item.id?old.get(item.id):undefined;
+  const link=item.id?old.get(item.id):undefined;
+  const previous=link?.question;
   const contentHash=fingerprint(data.subject,passage,item);
   let questionId=previous?.id;
   if(copy||!previous||previous.contentHash!==contentHash){
    const created=await tx.question.create({data:{
-    legacyId:'private:'+randomUUID(),ownerId:p.teacherId,visibility:'PRIVATE',sourceType:'MANUAL',
+    legacyId:'private:'+randomUUID(),ownerId:p.teacherId,visibility:'PRIVATE',sourceType:previous?.sourceDocumentId?'PDF':'MANUAL',
+    sourceDocumentId:previous?.sourceDocumentId,validationResult:previous?.sourceDocumentId?previous.validationResult as Prisma.InputJsonValue:undefined,
     subject:data.subject,text:item.text,options:item.options,correctIndex:item.correctIndex??-1,
     explanation:item.explanation,skill:data.subject,contentHash,reviewState:'PENDING_REVIEW',
     revision:copy?1:(previous?.revision??0)+1,readingGroupId:groupId,
-    answerSource:item.correctIndex===null?null:'TEACHER_PROVIDED'
+    answerSource:item.correctIndex===null?null:previous?.sourceDocumentId&&previous.correctIndex===item.correctIndex&&JSON.stringify(previous.options)===JSON.stringify(item.options)?previous.answerSource:'TEACHER_PROVIDED'
    }});
    questionId=created.id;
   }
-  await tx.teacherPaperItem.create({data:{paperId:targetId,teacherId:p.teacherId,questionId:questionId!,ordinal}});
+  await tx.teacherPaperItem.create({data:{paperId:targetId,teacherId:p.teacherId,questionId:questionId!,ordinal,
+   sourcePage:link?.sourcePage,sourceQuestionNumber:link?.sourceQuestionNumber}});
  }
 }
 
@@ -149,7 +160,7 @@ paperRoutes.get(['/:id','/:id/preview'],route(async(req,res)=>{
  res.json(view(p,/\/preview\/?$/i.test(req.path)));
 }));
 
-type Action='save'|'duplicate'|'archive'|'review'|'approve';
+type Action='confirm-source'|'save'|'duplicate'|'archive'|'review'|'approve';
 function mutate(action:Action){
  return route(async(req,res)=>{
   const teacherId=req.actor!.id;
@@ -160,9 +171,18 @@ function mutate(action:Action){
    const where={teacherId,id};
    const p=await tx.teacherPaper.findFirst({where,include});
    if(!p)fail(404,'Paper not found.');
-   if(!['MANUAL','AI'].includes(p.sourceType)||p.status==='PROCESSING'||(p.status==='ARCHIVED'&&action!=='duplicate'))
+   if(!['MANUAL','AI','PDF'].includes(p.sourceType)||p.status==='PROCESSING'||(p.status==='ARCHIVED'&&action!=='duplicate'))
     fail(409,'This paper is read-only.');
    if(p.revision!==revision)fail(409,'Newer version available. Your edits are still here. Reopen the paper to reload.');
+   const pdf=pdfInfo(p);
+   if(p.sourceType==='PDF'&&['duplicate','review','approve'].includes(action)&&!pdf?.checked)
+    fail(409,'Compare every page and resolve missing content and answer conflicts first.');
+   if(action==='confirm-source'){
+    if(!pdf?.available||pdf.checked||!p.items.length||p.items.some(i=>!complete(p,i.question)))
+     fail(409,'Complete all questions, answers and explanations first.');
+    const j=p.jobs[0];
+    await tx.generationJob.update({where:{id:j.id},data:{usage:{...j.usage as object,checked:true,checkedAt:new Date().toISOString(),teacherId}}});
+   }
    if(action==='duplicate'){
     const {subject,yearLevel,durationMinutes}=p;
     const title=('Copy of '+p.title).slice(0,100);
@@ -200,6 +220,7 @@ function mutate(action:Action){
   res.json(view(result));
  });
 }
+paperRoutes.post('/:id/confirm-source',mutate('confirm-source'));
 paperRoutes.patch('/:id',mutate('save'));
 paperRoutes.post('/:id/duplicate',mutate('duplicate'));
 paperRoutes.post('/:id/archive',mutate('archive'));
