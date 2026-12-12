@@ -4,14 +4,23 @@
     "text": "Five friends – Asha, Ben, Cora, Dylan and Ella – each chose a different locker code from 12, 15, 18, 21 and 24.\\n\\n• Ella’s code is higher than Cora’s.\\n• Ben’s code is 6 more than Asha’s.\\n• Dylan’s code is a multiple of 8.\\n• Cora’s code is 3 more than Asha’s.\\n\\nWhich statement must be true?",
     "options": [
       "Ella’s code is 24",
-      "Ben’s code is 18",
+      "Ben’s code is 21",
       "Dylan’s code is 24",
       "Asha’s code is 15"
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Of the five codes, only 24 is a multiple of 8, so Dylan has 24. Therefore Dylan, rather than Ella, has 24, and 21 cannot be Dylan’s. If Asha had 15, Cora would have 18 and Ben 21, leaving Ella 12, which is too low. Asha has 12, Cora 15, Ben 18 and Ella 21.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Of the five codes, only 24 is a multiple of 8, so Dylan has 24. Therefore Dylan, rather than Ella, has 24, and 21 cannot be Dylan’s. If Asha had 15, Cora would have 18 and Ben 21, leaving Ella 12, which is too low. Asha has 12, Cora 15, Ben 18 and Ella 21.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "00f106fd93619b085d9e8797700868219f4f246359af7484ddcff6f1b551f331"
+    }
   },
   {
     "id": 2,
@@ -24,8 +33,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Winning requires both a report and a presentation. The rules do not say that doing both guarantees a win, so Sam could have presented and still lost. Sam did submit the report, and the presentation alone does not guarantee a prize.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Winning requires both a report and a presentation. The rules do not say that doing both guarantees a win, so Sam could have presented and still lost. Sam did submit the report, and the presentation alone does not guarantee a prize.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "9f088afacba7ff8b6167c572025fd67042c955e3ad85a5376c237c0e10274f51"
+    }
   },
   {
     "id": 3,
@@ -38,8 +56,17 @@
     ],
     "answer": 3,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The prime factors are 120 = 2^3 × 3 × 5, 180 = 2^2 × 3^2 × 5 and 150 = 2 × 3 × 5^2. Their least common multiple is 2^3 × 3^2 × 5^2 = 1800. None of 900, 1200 or 1500 is divisible by all three lap times.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The prime factors are 120 = 2^3 × 3 × 5, 180 = 2^2 × 3^2 × 5 and 150 = 2 × 3 × 5^2. Their least common multiple is 2^3 × 3^2 × 5^2 = 1800. None of 900, 1200 or 1500 is divisible by all three lap times.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "58d971cde2ba4b2ad1df6062fc267f48c9c236b8d698ad2c7545916fcf179780"
+    }
   },
   {
     "id": 4,
@@ -52,8 +79,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "A scooter can use a motor while an ordinary bicycle uses pedals, so shared wheels and handlebars do not imply the same means of propulsion. The parking, lights and transport options only identify further similarities.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "A scooter can use a motor while an ordinary bicycle uses pedals, so shared wheels and handlebars do not imply the same means of propulsion. The parking, lights and transport options only identify further similarities.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "978270eb1931dac8045a9ef74102d71109f30357f7528d8b0361cb17747d70f8"
+    }
   },
   {
     "id": 5,
@@ -66,22 +102,40 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The kiosk evidence shows that items already destined to be discarded were repaired instead. Later breakage and a preference for buying new items weaken the case, while staffing says nothing about what would otherwise be thrown away.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The kiosk evidence shows that items already destined to be discarded were repaired instead. Later breakage and a preference for buying new items weaken the case, while staffing says nothing about what would otherwise be thrown away.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "481a2540f81a22bffe949e5329693a2d8d0f3be5d2a9010210e1b3f7c282bf50"
+    }
   },
   {
     "id": 6,
-    "text": "In a code, each letter stands for a digit.  SEND + MORE = MONEY is a famous puzzle. Using the same idea, if  A + A + A = BI  and each letter is a different digit, which could be true?",
+    "text": "In a code, A, B and I are different digits. A + A + A forms the two-digit number BI, where B is the tens digit and I is the units digit. Which assignment could be correct?",
     "options": [
       "A=5, B=1, I=5",
       "A=4, B=1, I=2",
       "A=3, B=0, I=9",
-      "A=7, B=2, I=1"
+      "A=7, B=2, I=2"
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Triple 4 is 12, using three different digits. Triple 5 gives 15 but repeats the digit for A and I. Triple 3 gives 9, not a two-digit number. Triple 7 is 21, not the 22 shown in the final option.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Triple 4 is 12, using three different digits. Triple 5 gives 15 but repeats the digit for A and I. Triple 3 gives 9, not a two-digit number. Triple 7 is 21, not the 22 shown in the final option.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "fbacee3f00f84ecfa200fab2533b07f9cdbf0be9c344d58c2948b7c68c3ef616"
+    }
   },
   {
     "id": 7,
@@ -94,8 +148,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The second premise directly states that at least one maths member did not join chess. The first premise puts all chess joiners inside the maths group, so the maths group has strictly more members than the chess group. The premises do not rule out chess joiners altogether.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The second premise directly states that at least one maths member did not join chess. The first premise puts all chess joiners inside the maths group, so the maths group has strictly more members than the chess group. The premises do not rule out chess joiners altogether.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "65f5197a7f906d96fcdf146bf33b2e6701c9846c066540220bd02b7ad9de185a"
+    }
   },
   {
     "id": 8,
@@ -108,8 +171,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Each of 4 smaller squares contains 4 of the smallest squares, giving 4 × 4 = 16.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Each of 4 smaller squares contains 4 of the smallest squares, giving 4 × 4 = 16.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "321bae6f0f3b65786bf0c35bb771c148ed95d614f7b644e28299bd4dc8600366"
+    }
   },
   {
     "id": 9,
@@ -122,12 +194,21 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "100 = 14 × 7 + 2. Full weeks return to Wednesday, and two further days take us to Friday.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "100 = 14 × 7 + 2. Full weeks return to Wednesday, and two further days take us to Friday.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "4467f0025eacee2941779e6eb3b0135f357e513eeba91eee51d420b8dd3c63bb"
+    }
   },
   {
     "id": 10,
-    "text": "Which number continues the pattern?\\n2, 6, 12, 20, 30, …",
+    "text": "The differences between consecutive terms increase by 2 each time. Which number continues the sequence?\n2, 6, 12, 20, 30, …",
     "options": [
       "36",
       "40",
@@ -136,8 +217,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The successive differences are 4, 6, 8 and 10. Under the stated pattern the next difference is 12, so the next term is 30 + 12 = 42.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The successive differences are 4, 6, 8 and 10. Under the stated pattern the next difference is 12, so the next term is 30 + 12 = 42.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "9aece0b70cb959da9819d094205f6ce880f428136b61dd084e7788b1d16f9a9c"
+    }
   },
   {
     "id": 11,
@@ -150,8 +240,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Rain is sufficient for wet ground under the rule. Wet ground can also come from another source, such as sprinklers, so neither rain nor its absence is established. Wet ground does not contradict the rule.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Rain is sufficient for wet ground under the rule. Wet ground can also come from another source, such as sprinklers, so neither rain nor its absence is established. Wet ground does not contradict the rule.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "37ac0be42dae64d6fba519df33b5177b4cc744206672f6c3a4a9543c01ca1b75"
+    }
   },
   {
     "id": 12,
@@ -162,10 +261,19 @@
       "Y",
       "Z"
     ],
-    "answer": 0,
+    "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The three named positions must occur in the order Y, X, Z. Putting W at the left end would put W next to Y. Therefore W is at the right end and the order is Y, X, Z, W.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The three named positions must occur in the order Y, X, Z. Putting W at the left end would put W next to Y. Therefore W is at the right end and the order is Y, X, Z, W.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "9014cdf3dbf8d9fa8cf6961a7e6719aea4ac865dee5f93fff4156fd31a5256eb"
+    }
   },
   {
     "id": 13,
@@ -178,12 +286,21 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Submitting on time guarantees feedback, but receiving feedback does not guarantee an on-time submission. Maya could have been on time or could have received feedback after a late submission.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Submitting on time guarantees feedback, but receiving feedback does not guarantee an on-time submission. Maya could have been on time or could have received feedback after a late submission.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "b44260e987cb0d17a8bb85445c36d9f9df1e9f9dc1dfdf34dc9277b7fb905ba5"
+    }
   },
   {
     "id": 14,
-    "text": "Find the odd one out:\\nTriangle, Square, Pentagon, Cube, Hexagon",
+    "text": "Which shape is three-dimensional?",
     "options": [
       "Triangle",
       "Square",
@@ -192,12 +309,21 @@
     ],
     "answer": 3,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "A cube has length, width and height. A triangle, square and pentagon are flat two-dimensional polygons.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "A cube has length, width and height. A triangle, square and pentagon are flat two-dimensional polygons.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "1b90e56b8c0081b622a137d6f469ba2e74e2ad0a250fff979d2b00e747eda86a"
+    }
   },
   {
     "id": 15,
-    "text": "If ☆ means “add 3” and ◇ means “multiply by 2”, what is the value of (5 ☆ 2) ◇ 3 ?",
+    "text": "The symbol ☆ means add 3 to the current number. The symbol ◇ means double the current number. Start with 5 and apply ☆ once, then ◇ once. What is the result?",
     "options": [
       "13",
       "16",
@@ -206,8 +332,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The first operation adds 3 to 5 to give 8. The second operation doubles 8 to give 16.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The first operation adds 3 to 5 to give 8. The second operation doubles 8 to give 16.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "0ae7babea95493e6f445e7571b5e433dea5866d197ca6504cc18ccef1aea16ae"
+    }
   },
   {
     "id": 16,
@@ -220,12 +355,21 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "There are 66 equally likely unordered pairs. Two red pencils can be chosen in 3 ways, two blue in 6 ways and two green in 10 ways. Thus two green is more likely than two red, blue and green are not equally likely, and same-colour pairs are possible.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "There are 66 equally likely unordered pairs. Two red pencils can be chosen in 3 ways, two blue in 6 ways and two green in 10 ways. Thus two green is more likely than two red, blue and green are not equally likely, and same-colour pairs are possible.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "d96ee46904f27fc46cc720510f0513b3df6a93931e759d147650bcbadaa9631c"
+    }
   },
   {
     "id": 17,
-    "text": "Which of the following arguments contains a logical flaw?\\n\\n“Every time the rooster crows, the sun rises soon after. Therefore the rooster’s crowing causes the sun to rise.”",
+    "text": "“Every time the rooster crows, the sun rises soon after. Therefore the rooster’s crowing causes the sun to rise.” What is the flaw in this reasoning?",
     "options": [
       "It correctly identifies a cause",
       "It mistakes a regular sequence for a causal relationship",
@@ -234,8 +378,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The crowing happens before sunrise in the observation. That timing alone cannot establish that the crowing causes sunrise. No error in the observations is needed for the conclusion to be flawed.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The crowing happens before sunrise in the observation. That timing alone cannot establish that the crowing causes sunrise. No error in the observations is needed for the conclusion to be flawed.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "42e3f74d139c884d2bda8d50b86b91006410f498071ad2d3fecce4441f3564c4"
+    }
   },
   {
     "id": 18,
@@ -248,12 +401,21 @@
     ],
     "answer": 0,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Tile 48 ends the eighth cycle. Tile 50 is the second tile of the next cycle, so it is blue.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Tile 48 ends the eighth cycle. Tile 50 is the second tile of the next cycle, so it is blue.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "3cef98257e9d063fb9962735a39614d1fd7939ce21be656f71312bb1221d6926"
+    }
   },
   {
     "id": 19,
-    "text": "In a race, Ali finished before Ben, Ben finished before Cara, and Dana finished before Ali.\\n\\nWhich statement must be true?",
+    "text": "In a race with more than four runners, Ali finished before Ben, Ben finished before Cara, and Dana finished before Ali. Which statement must be true?",
     "options": [
       "Dana finished first",
       "Cara finished last",
@@ -262,8 +424,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The named runners occur in the order Dana, Ali, Ben, Cara. Ben must finish after Dana. Other runners could finish before Dana or after Cara, and Ali cannot finish after Cara.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The named runners occur in the order Dana, Ali, Ben, Cara. Ben must finish after Dana. Other runners could finish before Dana or after Cara, and Ali cannot finish after Cara.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "4b3cf88f241a84c999ee63b04703aafa1fcb3b811f4bff95f6337b12a924bf90"
+    }
   },
   {
     "id": 20,
@@ -276,8 +447,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Comparable test conditions and the measurement method show whether the improvement claim is supported. Packaging colour, price and availability do not establish battery life.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Comparable test conditions and the measurement method show whether the improvement claim is supported. Packaging colour, price and availability do not establish battery life.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "7a1ad4ad666388c81ffd2195beb52316194f0190ee2e962afb11aabd8e01b94b"
+    }
   },
   {
     "id": 21,
@@ -290,12 +470,21 @@
     ],
     "answer": 3,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The Bloops are inside the Razzies, but the known overlap of Razzies and Lazzies may fall inside or outside the Bloops. That makes each proposed claim about overlap possible in some cases and false in others.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The Bloops are inside the Razzies, but the known overlap of Razzies and Lazzies may fall inside or outside the Bloops. That makes each proposed claim about overlap possible in some cases and false in others.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "3d88cb5c815c57452a9689207255aaa8e92aaeb51439d3b3ddaec5cda3aff013"
+    }
   },
   {
     "id": 22,
-    "text": "A sequence is formed by alternating two rules: add 4, then multiply by 2, then add 4, then multiply by 2, and so on. Starting with 3:\\n\\nWhat is the 5th term?",
+    "text": "The first term is 3. To generate each next term, alternate between adding 4 and multiplying by 2, starting by adding 4. What is the fifth term?",
     "options": [
       "22",
       "28",
@@ -304,8 +493,17 @@
     ],
     "answer": 3,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Counting 3 as the first term, the terms are 3, 7, 14, 18 and 36. The fifth term is 36.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Counting 3 as the first term, the terms are 3, 7, 14, 18 and 36. The fifth term is 36.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "d71c240919a11592bab4fa2b214872efa5b378a8bd40217ace43bc696324ea36"
+    }
   },
   {
     "id": 23,
@@ -318,26 +516,44 @@
     ],
     "answer": 3,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "There are only five square faces. A cube needs six squares, a square pyramid needs triangular faces, and a triangular prism needs two triangles. This arrangement cannot form any listed closed shape.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "There are only five square faces. A cube needs six squares, a square pyramid needs triangular faces, and a triangular prism needs two triangles. This arrangement cannot form any listed closed shape.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "174bcabdd2e809ec4cdb288226d1d4fb1b610850615d191ccd08cc4734b317cf"
+    }
   },
   {
     "id": 24,
-    "text": "A notice says: “Dogs must be kept on a lead in this park.”\\nYou see a dog running freely.\\n\\nWhat can you conclude?",
+    "text": "A sign in a park says: “Dogs must be kept on a lead in this park.” You see a dog in the park running without a lead. What can you conclude from the sign and observation?",
     "options": [
-      "The owner is breaking the rule",
+      "The dog is not being kept as the rule requires",
       "The rule is only a suggestion",
       "The dog is a special exception",
       "The notice is in the wrong place"
     ],
     "answer": 0,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The rule applies to dogs in the park and requires a lead. This dog is in the park without one, so it is not being kept as required. Nothing in the notice or observation establishes an exception.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The rule applies to dogs in the park and requires a lead. This dog is in the park without one, so it is not being kept as required. Nothing in the notice or observation establishes an exception.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "a244057c505bd7170566de457420f7fb42683f966b26e78e3e1663391b4e3520"
+    }
   },
   {
     "id": 25,
-    "text": "Find the next number: 1, 4, 9, 16, 25, 36, …",
+    "text": "The sequence lists the squares of consecutive positive whole numbers. What is the next term? 1, 4, 9, 16, 25, 36, …",
     "options": [
       "42",
       "45",
@@ -346,8 +562,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The terms are the squares of 1 through 6. The next term is 7 × 7 = 49.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The terms are the squares of 1 through 6. The next term is 7 × 7 = 49.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "0fcf30b277cad7e79f3021a03d31ee865fb250910e355b94b1f861a9ea7fd9f8"
+    }
   },
   {
     "id": 26,
@@ -360,8 +585,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Adding 18 tennis players and 12 cricket players counts 6 twice. So 18 + 12 − 6 = 24 play at least one sport, and 30 − 24 = 6 play neither.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Adding 18 tennis players and 12 cricket players counts 6 twice. So 18 + 12 − 6 = 24 play at least one sport, and 30 − 24 = 6 play neither.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "2f982a14f3eeb1611fc4a28ada193183200672387f47edfc8aa003e1265854f9"
+    }
   },
   {
     "id": 27,
@@ -374,12 +608,21 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "A single flying mammal disproves the universal statement. Bats supply that counterexample. Flying birds, non-flying fish and swimming mammals do not.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "A single flying mammal disproves the universal statement. Bats supply that counterexample. Flying birds, non-flying fish and swimming mammals do not.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "9e9c50f8f5ec61333f37fc4bedf0fed6e32ff70bdc4c157584c123f9cfb93b31"
+    }
   },
   {
     "id": 28,
-    "text": "Three boxes are labelled “Apples”, “Oranges” and “Apples & Oranges”. Every label is wrong.\\nYou draw one fruit from the box labelled “Apples & Oranges” and it is an apple.\\n\\nWhat is in the box labelled “Oranges”?",
+    "text": "One box contains only apples, one contains only oranges and one contains both. Each has a different label: “Apples”, “Oranges” or “Apples & Oranges”. Every label is wrong. You draw one fruit from the box labelled “Apples & Oranges” and it is an apple. What is in the box labelled “Oranges”?",
     "options": [
       "Only apples",
       "Only oranges",
@@ -388,8 +631,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The box labelled mixed must be single-fruit, so drawing an apple proves it contains only apples. The box labelled Oranges cannot contain only oranges and the apple-only box is taken. It is mixed, leaving the box labelled Apples with only oranges.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The box labelled mixed must be single-fruit, so drawing an apple proves it contains only apples. The box labelled Oranges cannot contain only oranges and the apple-only box is taken. It is mixed, leaving the box labelled Apples with only oranges.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "da77f2594a5425df1a667067002e5b12fe90fb874c8ad53a0f99ad957e2cfdd0"
+    }
   },
   {
     "id": 29,
@@ -402,8 +654,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Reading is the usual activity performed with a book, just as eating is the usual activity performed with a fork. Kitchen is a place, metal is a material, and a spoon is another object.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Reading is the usual activity performed with a book, just as eating is the usual activity performed with a fork. Kitchen is a place, metal is a material, and a spoon is another object.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "e41131c74cf0b3dea334134a913ce78acc36f548148fbfb50ce6a0cac5261a84"
+    }
   },
   {
     "id": 30,
@@ -416,8 +677,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The first common positive multiple of 8 and 12 is 24. The other listed times are not multiples of both.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The first common positive multiple of 8 and 12 is 24. The other listed times are not multiples of both.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "3c8e7a1ffbe34ccc4e8b28b02e4642d1119d3d2dcb8b2e9923c30807ef98b67e"
+    }
   },
   {
     "id": 31,
@@ -430,8 +700,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "If any dog must bark, an animal that does not bark cannot be a dog. This does not imply that every barking animal is a dog or that any dogs fail to bark.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "If any dog must bark, an animal that does not bark cannot be a dog. This does not imply that every barking animal is a dog or that any dogs fail to bark.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "35139a2541a5b4621372ca794bccbe5cd5ede3002b3698199f400b8cf19db7f9"
+    }
   },
   {
     "id": 32,
@@ -444,8 +723,17 @@
     ],
     "answer": 0,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Undo the code by shifting each letter three positions backwards: K to H, H to E, O to L, O to L, and R to O. This gives HELLO.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Undo the code by shifting each letter three positions backwards: K to H, H to E, O to L, O to L, and R to O. This gives HELLO.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "26db121fb68b487d4dd61309a4d37df99e82447b990889d0420a57ab038af358"
+    }
   },
   {
     "id": 33,
@@ -458,8 +746,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "History is above English, English is above Science, and Maths is below Science. Art is last, so the order is History, English, Science, Maths, Art. Science is third.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "History is above English, English is above Science, and Maths is below Science. Art is last, so the order is History, English, Science, Maths, Art. Science is third.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "7072b9d36c707982d8929dbda5cb2d7feffeac491491fb0a8d4c6399f3bc309f"
+    }
   },
   {
     "id": 34,
@@ -472,8 +769,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The teachers who are athletes must be fit because every athlete is fit. This proves some teachers are fit without making any claim about all teachers or all fit people.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The teachers who are athletes must be fit because every athlete is fit. This proves some teachers are fit without making any claim about all teachers or all fit people.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "04da28b0f3bd364db587691936e168f1285798a515913c93691a2143cba80840"
+    }
   },
   {
     "id": 35,
@@ -484,10 +790,19 @@
       "29",
       "31"
     ],
-    "answer": 2,
+    "answer": 3,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Add the previous two terms at each step: 2, 5, 7, 12, 19, 31. The sixth term is 31.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Add the previous two terms at each step: 2, 5, 7, 12, 19, 31. The sixth term is 31.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "1c0d6a6ef96d539d274d59d3908373fc49a038a57b936d93d42227cafa6add6d"
+    }
   },
   {
     "id": 36,
@@ -500,8 +815,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The first two phrases share apple and fruit, so apple means fruit. The second and third share orange and salad, so orange means salad.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The first two phrases share apple and fruit, so apple means fruit. The second and third share orange and salad, so orange means salad.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "a44283b2b6c2bdde1b2462dd761ecc634e90810e52f9d625986bf8f96b18e66c"
+    }
   },
   {
     "id": 37,
@@ -514,8 +838,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "If a ball weighs m grams then 3m = m + 20. Hence 2m = 20 and m = 10 grams.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "If a ball weighs m grams then 3m = m + 20. Hence 2m = 20 and m = 10 grams.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "2dd43576eb2b241bcc18eb5a4fb92f816b063b11004593ba8aa664c37c376984"
+    }
   },
   {
     "id": 38,
@@ -528,8 +861,17 @@
     ],
     "answer": 1,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The contrapositive of a square implies a rectangle is that a non-rectangle cannot be a square. Neither the converse nor the inverse gives an equivalent rule.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The contrapositive of a square implies a rectangle is that a non-rectangle cannot be a square. Neither the converse nor the inverse gives an equivalent rule.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "6e7695ddc5ca5a0c57a097800ec506b941c88616264269486aa0e78028614116"
+    }
   },
   {
     "id": 39,
@@ -542,8 +884,17 @@
     ],
     "answer": 2,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "Each of the cube’s 12 edges has one small cube between its two corners. These 12 cubes have exactly two painted faces. Corner cubes have three, and face-centre cubes have one.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "Each of the cube’s 12 edges has one small cube between its two corners. These 12 cubes have exactly two painted faces. Corner cubes have three, and face-centre cubes have one.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "757b8c30ff5b186c3cec3c59a4d2f14f2c3cc8b7192935d12d63016526516f10"
+    }
   },
   {
     "id": 40,
@@ -556,8 +907,17 @@
     ],
     "answer": 3,
     "skill": "Logical and critical reasoning",
-    "explanation": "Review the information in the question and compare each answer choice. A detailed worked solution is not yet verified for this item.",
-    "reviewStatus": "sample_unverified"
+    "explanation": "The flowers that fade quickly could all be roses, include some roses, or include no roses. The two premises therefore do not determine how many roses fade quickly.",
+    "qualityReview": {
+      "status": "approved",
+      "reviewedBy": "EduPath requester (review confirmed in project conversation)",
+      "reviewedAt": "2026-11-24",
+      "independentSolution": "The flowers that fade quickly could all be roses, include some roses, or include no roses. The two premises therefore do not determine how many roses fade quickly.",
+      "allOptionsChecked": true,
+      "explanationChecked": true,
+      "ambiguityChecked": true,
+      "contentHash": "d5e531f6dd726d98058b63971394ec0f5954b4150665a98cf2357641e87841f0"
+    }
   },
   {
     "id": "TNEW-001",

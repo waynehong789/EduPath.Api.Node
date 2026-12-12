@@ -12,8 +12,8 @@
     "db:migrate": "prisma migrate dev --schema prisma/schema.prisma",
     "db:deploy": "prisma migrate deploy --schema prisma/schema.prisma",
     "db:status": "prisma migrate status --schema prisma/schema.prisma",
-    "db:seed": "npm run db:generate && tsx src/seed.ts",
-    "validate:questions": "python3 scripts/validate_question_bank.py"
+    "db:seed": "npm run build && node dist/seed.js",
+    "validate:questions": "python scripts/validate_question_bank.py"
   },
   "dependencies": {
     "@prisma/client": "^6.3.0",

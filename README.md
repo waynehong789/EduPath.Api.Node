@@ -6,7 +6,7 @@ This repository **owns** the Node.js/Express/TypeScript API, Prisma schema and m
 
 - `src/server.ts`, `src/auth.ts`, `src/db.ts`: HTTP API, authentication, Prisma access.
 - `prisma/schema.prisma`, `prisma/migrations/`: canonical business data model and version-controlled migrations.
-- `src/seed.ts`, `data/`: source questions and import script; imports Maths and revision in this MVP.
+- `src/seed.ts`, `data/`: source questions and database import script for Maths, Thinking Skills, Reading and Writing.
 - `skills/SKILL.md`, `skills/CONTENT_REQUIREMENTS.md`, `scripts/validate_question_bank.py`: mandatory question-review policy and validation gate.
 - `.github/workflows/question-review.yml`: validates question modifications in pull requests.
 
@@ -22,6 +22,8 @@ This repository **owns** the Node.js/Express/TypeScript API, Prisma schema and m
 8. `npm run typecheck` and `npm run build` for build checks.
 
 On Windows PowerShell use `Copy-Item .env.example .env`. Configure `DATABASE_URL` in this repo's `.env`; do not commit credentials.
+
+`npm run db:seed` runs the question quality gate before writing to the database. It preserves the existing Maths import. Thinking Skills and Writing require valid `qualityReview` records. A Reading group is imported together with all of its answer slots once the shared material and every slot have valid review records. The seed prints imported totals and pending-review counts.
 
 **Migration history note:** The earlier split repositories contained **no Prisma migration SQL**. This deliverable moves the actual schema into this repo and includes the migration lock; create and commit the initial migration using Prisma CLI against a **fresh** local database. For any database with existing tables/data, take a backup and baseline its current schema before running migrations. Never point `migrate dev` at production.
 

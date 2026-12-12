@@ -1,0 +1,566 @@
+{
+  "status": "pending_review",
+  "source": "data/thinking.json",
+  "questions": [
+    {
+      "id": 1,
+      "text": "Five friends – Asha, Ben, Cora, Dylan and Ella – each chose a different locker code from 12, 15, 18, 21 and 24.\\n\\n• Ella’s code is higher than Cora’s.\\n• Ben’s code is 6 more than Asha’s.\\n• Dylan’s code is a multiple of 8.\\n• Cora’s code is 3 more than Asha’s.\\n\\nWhich statement must be true?",
+      "options": [
+        "Ella’s code is 24",
+        "Ben’s code is 21",
+        "Dylan’s code is 24",
+        "Asha’s code is 15"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Of the five codes, only 24 is a multiple of 8, so Dylan has 24. Therefore Dylan, rather than Ella, has 24, and 21 cannot be Dylan’s. If Asha had 15, Cora would have 18 and Ben 21, leaving Ella 12, which is too low. Asha has 12, Cora 15, Ben 18 and Ella 21.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 2,
+      "text": "To win a science prize, a student must:\\n1. Submit an original experiment report, and\\n2. Give a short presentation to the judges.\\n\\nSam submitted an original report but did not win the prize.\\n\\nWhich conclusion is valid?",
+      "options": [
+        "Sam must have failed the presentation",
+        "Sam may have given a presentation; the rules only state what is required, not that it is sufficient",
+        "Sam did not submit an original report",
+        "Anyone who presents automatically wins"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Winning requires both a report and a presentation. The rules do not say that doing both guarantees a win, so Sam could have presented and still lost. Sam did submit the report, and the presentation alone does not guarantee a prize.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 3,
+      "text": "Three runners start together. Amy takes 120 seconds per lap, Ben 180 seconds, and Chris 150 seconds. They run at constant speeds.\\n\\nAfter how many seconds will all three next be together at the start line?",
+      "options": [
+        "900",
+        "1200",
+        "1500",
+        "1800"
+      ],
+      "answer": 3,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The prime factors are 120 = 2^3 × 3 × 5, 180 = 2^2 × 3^2 × 5 and 150 = 2 × 3 × 5^2. Their least common multiple is 2^3 × 3^2 × 5^2 = 1800. None of 900, 1200 or 1500 is divisible by all three lap times.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 4,
+      "text": "An ordinary bicycle and an electric scooter both have two wheels and handlebars.\\nTalia says: “Therefore they must move forward in exactly the same way.”\\n\\nWhich sentence best shows Talia’s mistake?",
+      "options": [
+        "Both can be parked near a bike rack",
+        "An electric scooter may be moved by a motor while a bicycle is moved by pedalling",
+        "Both can have lights",
+        "Both are used for transport"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "A scooter can use a motor while an ordinary bicycle uses pedals, so shared wheels and handlebars do not imply the same means of propulsion. The parking, lights and transport options only identify further similarities.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 5,
+      "text": "Amira argues: “Free repair kiosks in libraries will reduce landfill because people will fix items instead of throwing them away.”\\n\\nWhich statement, if true, most strengthens her argument?",
+      "options": [
+        "Some repaired items later break again",
+        "At existing kiosks most items brought in were successfully repaired after owners had planned to discard them",
+        "Repair kiosks require trained staff",
+        "Some residents prefer to buy new items"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The kiosk evidence shows that items already destined to be discarded were repaired instead. Later breakage and a preference for buying new items weaken the case, while staffing says nothing about what would otherwise be thrown away.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 6,
+      "text": "In a code, A, B and I are different digits. A + A + A forms the two-digit number BI, where B is the tens digit and I is the units digit. Which assignment could be correct?",
+      "options": [
+        "A=5, B=1, I=5",
+        "A=4, B=1, I=2",
+        "A=3, B=0, I=9",
+        "A=7, B=2, I=2"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Triple 4 is 12, using three different digits. Triple 5 gives 15 but repeats the digit for A and I. Triple 3 gives 9, not a two-digit number. Triple 7 is 21, not the 22 shown in the final option.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 7,
+      "text": "All the students who joined the chess club this year also joined the maths club. Some maths-club members did not join the chess club.\\n\\nWhich statement must be true?",
+      "options": [
+        "Every maths-club member joined chess",
+        "No chess-club member joined maths",
+        "At least one maths-club member is not in chess",
+        "Chess club is larger than maths club"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The second premise directly states that at least one maths member did not join chess. The first premise puts all chess joiners inside the maths group, so the maths group has strictly more members than the chess group. The premises do not rule out chess joiners altogether.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 8,
+      "text": "A square garden is divided into 4 smaller identical squares. Then each of those is divided into 4 even smaller identical squares.\\n\\nHow many of the smallest squares are there?",
+      "options": [
+        "8",
+        "12",
+        "16",
+        "20"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Each of 4 smaller squares contains 4 of the smallest squares, giving 4 × 4 = 16.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 9,
+      "text": "If today is Wednesday, what day of the week will it be 100 days from now?",
+      "options": [
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "100 = 14 × 7 + 2. Full weeks return to Wednesday, and two further days take us to Friday.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 10,
+      "text": "The differences between consecutive terms increase by 2 each time. Which number continues the sequence?\n2, 6, 12, 20, 30, …",
+      "options": [
+        "36",
+        "40",
+        "42",
+        "48"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The successive differences are 4, 6, 8 and 10. Under the stated pattern the next difference is 12, so the next term is 30 + 12 = 42.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 11,
+      "text": "A statement says: “If it is raining, then the ground is wet.”\\nThe ground is wet.\\n\\nWhat can we correctly conclude?",
+      "options": [
+        "It must be raining",
+        "It cannot be raining",
+        "It may or may not be raining",
+        "The statement is false"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Rain is sufficient for wet ground under the rule. Wet ground can also come from another source, such as sprinklers, so neither rain nor its absence is established. Wet ground does not contradict the rule.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 12,
+      "text": "Four people – W, X, Y, Z – are sitting in a row facing north.\\n• Y is to the left of X\\n• Z is to the right of X\\n• W is at one of the ends\\n• Y is not next to W\\n\\nWho is sitting at the left end?",
+      "options": [
+        "W",
+        "X",
+        "Y",
+        "Z"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The three named positions must occur in the order Y, X, Z. Putting W at the left end would put W next to Y. Therefore W is at the right end and the order is Y, X, Z, W.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 13,
+      "text": "A teacher says: “All students who handed in the draft on time received feedback.”\\nMaya received feedback.\\n\\nWhich conclusion is safe?",
+      "options": [
+        "Maya handed in the draft on time",
+        "Maya may or may not have handed in the draft on time",
+        "Maya did not hand in the draft",
+        "No one who was late received feedback"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Submitting on time guarantees feedback, but receiving feedback does not guarantee an on-time submission. Maya could have been on time or could have received feedback after a late submission.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 14,
+      "text": "Which shape is three-dimensional?",
+      "options": [
+        "Triangle",
+        "Square",
+        "Pentagon",
+        "Cube"
+      ],
+      "answer": 3,
+      "skill": "Logical and critical reasoning",
+      "explanation": "A cube has length, width and height. A triangle, square and pentagon are flat two-dimensional polygons.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 15,
+      "text": "The symbol ☆ means add 3 to the current number. The symbol ◇ means double the current number. Start with 5 and apply ☆ once, then ◇ once. What is the result?",
+      "options": [
+        "13",
+        "16",
+        "19",
+        "22"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The first operation adds 3 to 5 to give 8. The second operation doubles 8 to give 16.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 16,
+      "text": "A box contains 3 red, 4 blue and 5 green pencils. Two pencils are drawn at random without replacement.\\n\\nWhich statement is true?",
+      "options": [
+        "The probability of two red is higher than two green",
+        "The probability of two blue equals the probability of two green",
+        "The probability of two green is higher than two red",
+        "It is impossible to draw two of the same colour"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "There are 66 equally likely unordered pairs. Two red pencils can be chosen in 3 ways, two blue in 6 ways and two green in 10 ways. Thus two green is more likely than two red, blue and green are not equally likely, and same-colour pairs are possible.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 17,
+      "text": "“Every time the rooster crows, the sun rises soon after. Therefore the rooster’s crowing causes the sun to rise.” What is the flaw in this reasoning?",
+      "options": [
+        "It correctly identifies a cause",
+        "It mistakes a regular sequence for a causal relationship",
+        "It uses incorrect data",
+        "It is based on a false premise about roosters"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The crowing happens before sunrise in the observation. That timing alone cannot establish that the crowing causes sunrise. No error in the observations is needed for the conclusion to be flawed.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 18,
+      "text": "A pattern of tiles repeats every 6 tiles: Blue, Blue, Red, Green, Green, Yellow.\\n\\nWhat colour is the 50th tile?",
+      "options": [
+        "Blue",
+        "Red",
+        "Green",
+        "Yellow"
+      ],
+      "answer": 0,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Tile 48 ends the eighth cycle. Tile 50 is the second tile of the next cycle, so it is blue.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 19,
+      "text": "In a race with more than four runners, Ali finished before Ben, Ben finished before Cara, and Dana finished before Ali. Which statement must be true?",
+      "options": [
+        "Dana finished first",
+        "Cara finished last",
+        "Ben finished after Dana",
+        "Ali finished after Cara"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The named runners occur in the order Dana, Ali, Ben, Cara. Ben must finish after Dana. Other runners could finish before Dana or after Cara, and Ali cannot finish after Cara.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 20,
+      "text": "A company claims: “Our new battery lasts 30% longer than ordinary batteries.”\\n\\nWhich additional information would most help you judge the claim?",
+      "options": [
+        "The colour of the battery packaging",
+        "How the 30% figure was measured and under what conditions",
+        "The price of the battery",
+        "The number of shops that sell it"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Comparable test conditions and the measurement method show whether the improvement claim is supported. Packaging colour, price and availability do not establish battery life.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 21,
+      "text": "If all Bloops are Razzies and some Razzies are Lazzies, which conclusion follows?",
+      "options": [
+        "All Bloops are Lazzies",
+        "Some Bloops are Lazzies",
+        "Some Lazzies are Bloops",
+        "No definite conclusion about Bloops and Lazzies"
+      ],
+      "answer": 3,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The Bloops are inside the Razzies, but the known overlap of Razzies and Lazzies may fall inside or outside the Bloops. That makes each proposed claim about overlap possible in some cases and false in others.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 22,
+      "text": "The first term is 3. To generate each next term, alternate between adding 4 and multiplying by 2, starting by adding 4. What is the fifth term?",
+      "options": [
+        "22",
+        "28",
+        "32",
+        "36"
+      ],
+      "answer": 3,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Counting 3 as the first term, the terms are 3, 7, 14, 18 and 36. The fifth term is 36.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 23,
+      "text": "Which shape can be folded from this net description: four squares in a row with one extra square attached to the side of the second square?",
+      "options": [
+        "Cube",
+        "Square pyramid",
+        "Triangular prism",
+        "Cannot form a closed box"
+      ],
+      "answer": 3,
+      "skill": "Logical and critical reasoning",
+      "explanation": "There are only five square faces. A cube needs six squares, a square pyramid needs triangular faces, and a triangular prism needs two triangles. This arrangement cannot form any listed closed shape.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 24,
+      "text": "A sign in a park says: “Dogs must be kept on a lead in this park.” You see a dog in the park running without a lead. What can you conclude from the sign and observation?",
+      "options": [
+        "The dog is not being kept as the rule requires",
+        "The rule is only a suggestion",
+        "The dog is a special exception",
+        "The notice is in the wrong place"
+      ],
+      "answer": 0,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The rule applies to dogs in the park and requires a lead. This dog is in the park without one, so it is not being kept as required. Nothing in the notice or observation establishes an exception.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 25,
+      "text": "The sequence lists the squares of consecutive positive whole numbers. What is the next term? 1, 4, 9, 16, 25, 36, …",
+      "options": [
+        "42",
+        "45",
+        "49",
+        "52"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The terms are the squares of 1 through 6. The next term is 7 × 7 = 49.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 26,
+      "text": "In a group of 30 students, 18 play tennis, 12 play cricket, and 6 play both.\\n\\nHow many play neither sport?",
+      "options": [
+        "0",
+        "3",
+        "6",
+        "9"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Adding 18 tennis players and 12 cricket players counts 6 twice. So 18 + 12 − 6 = 24 play at least one sport, and 30 − 24 = 6 play neither.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 27,
+      "text": "A statement: “No mammals can fly.”\\nWhich of the following, if true, would disprove the statement?",
+      "options": [
+        "Some birds can fly",
+        "Bats are mammals and can fly",
+        "Fish cannot fly",
+        "Some mammals swim"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "A single flying mammal disproves the universal statement. Bats supply that counterexample. Flying birds, non-flying fish and swimming mammals do not.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 28,
+      "text": "One box contains only apples, one contains only oranges and one contains both. Each has a different label: “Apples”, “Oranges” or “Apples & Oranges”. Every label is wrong. You draw one fruit from the box labelled “Apples & Oranges” and it is an apple. What is in the box labelled “Oranges”?",
+      "options": [
+        "Only apples",
+        "Only oranges",
+        "Apples and oranges",
+        "Empty"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The box labelled mixed must be single-fruit, so drawing an apple proves it contains only apples. The box labelled Oranges cannot contain only oranges and the apple-only box is taken. It is mixed, leaving the box labelled Apples with only oranges.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 29,
+      "text": "Which of the following is the best analogy?\\nBook is to Reading as Fork is to ________.",
+      "options": [
+        "Kitchen",
+        "Eating",
+        "Metal",
+        "Spoon"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Reading is the usual activity performed with a book, just as eating is the usual activity performed with a fork. Kitchen is a place, metal is a material, and a spoon is another object.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 30,
+      "text": "A light flashes every 8 seconds. Another light flashes every 12 seconds. They flash together at time zero.\\n\\nAfter how many seconds do they next flash together?",
+      "options": [
+        "16",
+        "20",
+        "24",
+        "36"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The first common positive multiple of 8 and 12 is 24. The other listed times are not multiples of both.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 31,
+      "text": "If “All dogs bark” is true, which of the following must also be true?",
+      "options": [
+        "Some dogs do not bark",
+        "No dogs bark",
+        "If an animal does not bark, then it is not a dog",
+        "All barking animals are dogs"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "If any dog must bark, an animal that does not bark cannot be a dog. This does not imply that every barking animal is a dog or that any dogs fail to bark.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 32,
+      "text": "A code replaces each letter with the letter three places later in the alphabet (A→D, B→E, …).\\n\\nWhat does “KHOOR” decode to?",
+      "options": [
+        "HELLO",
+        "WORLD",
+        "APPLE",
+        "GRAPE"
+      ],
+      "answer": 0,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Undo the code by shifting each letter three positions backwards: K to H, H to E, O to L, O to L, and R to O. This gives HELLO.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 33,
+      "text": "Five books are stacked. History is above Science. Maths is below Science. English is between History and Science. Art is at the bottom.\\n\\nWhich book is in the middle?",
+      "options": [
+        "History",
+        "Science",
+        "Maths",
+        "English"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "History is above English, English is above Science, and Maths is below Science. Art is last, so the order is History, English, Science, Maths, Art. Science is third.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 34,
+      "text": "Which conclusion follows logically?\\nAll athletes are fit. Some teachers are athletes.\\n\\nTherefore:",
+      "options": [
+        "All teachers are fit",
+        "Some teachers are fit",
+        "No teachers are fit",
+        "All fit people are teachers"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The teachers who are athletes must be fit because every athlete is fit. This proves some teachers are fit without making any claim about all teachers or all fit people.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 35,
+      "text": "A pattern of numbers: each number is the sum of the two preceding numbers (like Fibonacci). The sequence starts 2, 5, …\\n\\nWhat is the 6th term?",
+      "options": [
+        "19",
+        "24",
+        "29",
+        "31"
+      ],
+      "answer": 3,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Add the previous two terms at each step: 2, 5, 7, 12, 19, 31. The sixth term is 31.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 36,
+      "text": "In a certain code language, “pine apple” means “juice fruit”, “apple orange” means “fruit salad”, and “pine orange” means “juice salad”.\\n\\nWhat does “orange” mean?",
+      "options": [
+        "juice",
+        "fruit",
+        "salad",
+        "pine"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The first two phrases share apple and fruit, so apple means fruit. The second and third share orange and salad, so orange means salad.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 37,
+      "text": "A balanced scale has 3 identical balls on the left and 1 identical ball plus a 20 g weight on the right. All balls have the same unknown mass.\\n\\nWhat is the mass of one ball?",
+      "options": [
+        "5 g",
+        "10 g",
+        "15 g",
+        "20 g"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "If a ball weighs m grams then 3m = m + 20. Hence 2m = 20 and m = 10 grams.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 38,
+      "text": "Which of the following statements is logically equivalent to “If it is a square, then it is a rectangle”?",
+      "options": [
+        "If it is a rectangle, then it is a square",
+        "If it is not a rectangle, then it is not a square",
+        "If it is not a square, then it is not a rectangle",
+        "All rectangles are squares"
+      ],
+      "answer": 1,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The contrapositive of a square implies a rectangle is that a non-rectangle cannot be a square. Neither the converse nor the inverse gives an equivalent rule.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 39,
+      "text": "A cube is painted red on all sides and then cut into 27 smaller equal cubes (3×3×3).\\n\\nHow many of the small cubes have exactly two faces painted?",
+      "options": [
+        "6",
+        "8",
+        "12",
+        "16"
+      ],
+      "answer": 2,
+      "skill": "Logical and critical reasoning",
+      "explanation": "Each of the cube’s 12 edges has one small cube between its two corners. These 12 cubes have exactly two painted faces. Corner cubes have three, and face-centre cubes have one.",
+      "reviewStatus": "pending_review"
+    },
+    {
+      "id": 40,
+      "text": "Two statements are given:\\n1. All roses are flowers.\\n2. Some flowers fade quickly.\\n\\nWhich conclusion can be drawn?",
+      "options": [
+        "All roses fade quickly",
+        "Some roses fade quickly",
+        "No roses fade quickly",
+        "None of the above conclusions definitely follow"
+      ],
+      "answer": 3,
+      "skill": "Logical and critical reasoning",
+      "explanation": "The flowers that fade quickly could all be roses, include some roses, or include no roses. The two premises therefore do not determine how many roses fade quickly.",
+      "reviewStatus": "pending_review"
+    }
+  ]
+}

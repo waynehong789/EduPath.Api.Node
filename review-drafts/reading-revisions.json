@@ -1,0 +1,247 @@
+{
+  "status": "pending_review",
+  "source": "data/reading-groups.json",
+  "replacements": [
+    {
+      "replaces": [
+        "R01",
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "group": {
+        "id": "R01",
+        "title": "Comparing literary extracts",
+        "kind": "multi_part",
+        "passages": [
+          {
+            "label": "Extract A",
+            "text": "Extract A\n\nThe river had fallen during the night, leaving a broad margin of dark silt that shone like wet slate. We walked in single file, the youngest deliberately placing her boots in the exact prints left by the person ahead. No one spoke. The only sounds were the soft suck of mud and the distant complaint of a crow. When the path finally climbed into the trees, the air changed; it became cooler and carried the sharp scent of crushed bracken. Behind us the silt flats already looked unfamiliar, as if the morning had erased the route we had just taken."
+          },
+          {
+            "label": "Extract B",
+            "text": "Extract B\n\nBy late afternoon the heat had thickened until every movement felt effortful. The children had stopped asking how much further and now simply trudged, heads down, watching the dust rise and settle on their shoes. Once, a snake slid off the track and vanished into the dry grass; no one commented. When we reached the ridge the view opened suddenly—an expanse of bleached hills under a white sky—but the expected sense of arrival did not come. Instead there was only the same dry wind and the knowledge that the descent would be no easier."
+          }
+        ],
+        "items": [
+          {
+            "id": "R01-1",
+            "prompt": "Both extracts suggest that the travellers",
+            "inputType": "single_choice",
+            "options": [
+              "were in high spirits throughout the journey",
+              "entered a different setting as they moved",
+              "relied on a map to find their way",
+              "were racing against time"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "In A the travellers move from silt flats into cooler trees. In B they leave the dusty track for an exposed ridge. Neither passage describes a map, a deadline or consistently high spirits."
+          },
+          {
+            "id": "R02-1",
+            "prompt": "In Extract A, the youngest child’s action of stepping in the exact prints most likely shows",
+            "inputType": "single_choice",
+            "options": [
+              "a desire to leave no trace",
+              "imitation and perhaps a need for security",
+              "an attempt to walk faster than the others",
+              "disagreement with the chosen path"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "The child follows the footprints of the person ahead exactly, suggesting imitation and comfort in following an older walker."
+          },
+          {
+            "id": "R03-1",
+            "prompt": "Which extract ends on a note of continued difficulty rather than relief?",
+            "inputType": "single_choice",
+            "options": [
+              "Extract A only",
+              "Extract B only",
+              "Both extracts",
+              "Neither extract"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "Extract B states that arriving at the ridge brought no relief and that the descent would be no easier."
+          },
+          {
+            "id": "R04-1",
+            "prompt": "The crow in Extract A and the snake in Extract B both function mainly to",
+            "inputType": "single_choice",
+            "options": [
+              "add a sense of threat or unease to the scene",
+              "show that the travellers are in a nature reserve",
+              "provide comic relief",
+              "indicate the time of year"
+            ],
+            "answer": 0,
+            "skill": "Reading comprehension",
+            "explanation": "The distant crow and sudden snake subtly intensify the uneasy atmosphere; neither animal is a comic or seasonal detail."
+          }
+        ],
+        "sourceType": "original-practice"
+      }
+    },
+    {
+      "replaces": [
+        "R05",
+        "R06",
+        "R07",
+        "R08"
+      ],
+      "group": {
+        "id": "R05",
+        "title": "Exploring the polar regions",
+        "kind": "multi_part",
+        "passages": [
+          {
+            "label": "Passage",
+            "text": "For centuries the polar regions were imagined as blank spaces on the map—white, pure, and waiting to be claimed. Explorers wrote of “conquering” the ice, as if the landscape were an opponent. Yet the journals that survive often reveal a quieter story: men listening to the groan of shifting floes, watching the aurora with something closer to humility than triumph. Modern satellite images show the same ice retreating year by year. The blank space is disappearing, not because it has been filled in by flags, but because the physical substance itself is thinning. What earlier writers treated as an eternal stage is proving to be a temporary condition."
+          }
+        ],
+        "items": [
+          {
+            "id": "R05-1",
+            "prompt": "The author suggests that earlier explorers’ language of “conquering” the ice",
+            "inputType": "single_choice",
+            "options": [
+              "accurately reflected their technological superiority",
+              "contrasted with moments of genuine awe recorded in their journals",
+              "was mainly used to attract funding for expeditions",
+              "has been adopted unchanged by modern scientists"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "The passage juxtaposes triumphant language about conquering the ice with diary passages conveying awe and uncertainty."
+          },
+          {
+            "id": "R06-1",
+            "prompt": "In the final sentence, “an eternal stage” most nearly means",
+            "inputType": "single_choice",
+            "options": [
+              "a place of permanent theatrical performance",
+              "a setting assumed to be unchanging and permanent",
+              "a platform built by the explorers themselves",
+              "a religious idea of heaven"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "In context, an eternal stage is a landscape incorrectly imagined as fixed and unaffected by change."
+          },
+          {
+            "id": "R07-1",
+            "prompt": "The passage as a whole moves from",
+            "inputType": "single_choice",
+            "options": [
+              "personal anecdote to scientific data",
+              "historical attitude to present physical change",
+              "celebration of exploration to criticism of modern technology",
+              "description of animals to description of people"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "The author begins with historical images of exploration, then explains how the polar environment is changing."
+          },
+          {
+            "id": "R08-1",
+            "prompt": "Which of the following is an assumption underlying the author’s argument?",
+            "inputType": "single_choice",
+            "options": [
+              "Satellite technology is less reliable than explorers’ journals.",
+              "The thinning of polar ice is a significant and observable fact.",
+              "All early explorers felt only triumph and never humility.",
+              "Maps should never show blank spaces."
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "The argument depends on observing a real physical change in polar ice rather than treating it as an unverified claim."
+          }
+        ],
+        "sourceType": "original-practice"
+      }
+    },
+    {
+      "replaces": [
+        "R12",
+        "R13"
+      ],
+      "group": {
+        "id": "R12",
+        "title": "Glass",
+        "kind": "multi_part",
+        "passages": [
+          {
+            "label": "Passage",
+            "text": "Glass\n\nIn the morning the window holds the garden\nlike a held breath—\neach leaf exact, the gravel path\nunwavering.\n\nBy afternoon the same glass\nwarps the view:\nbranches bend, the path\nhesitates.\n\nWhat changed?\nOnly the light,\nand the eye that learned\nto doubt its own certainty."
+          }
+        ],
+        "items": [
+          {
+            "id": "R12-1",
+            "prompt": "The poem suggests that the apparent change in the garden is caused by",
+            "inputType": "single_choice",
+            "options": [
+              "actual movement of the plants",
+              "a change in light and the viewer’s perception",
+              "damage to the glass itself",
+              "the passage of seasons"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "The poem contrasts a clear morning view with a distorted afternoon view, indicating changed conditions and perception."
+          },
+          {
+            "id": "R13-1",
+            "prompt": "The final stanza implies that certainty",
+            "inputType": "single_choice",
+            "options": [
+              "is always reliable if one looks carefully enough",
+              "can be undermined by changes in conditions and perspective",
+              "belongs only to the morning",
+              "is impossible for human beings"
+            ],
+            "answer": 1,
+            "skill": "Reading comprehension",
+            "explanation": "The contrasting appearances of the same garden reveal how certainty may depend on where and when one looks."
+          }
+        ],
+        "sourceType": "original-practice"
+      }
+    },
+    {
+      "replaces": [
+        "R14"
+      ],
+      "group": {
+        "id": "R14",
+        "title": "Question 14 · Coastal decisions",
+        "kind": "single",
+        "passages": [
+          {
+            "label": "Passage",
+            "text": "Many coastal towns now face regular flooding at high tide even on calm days. Engineers have proposed a range of responses, from sea walls to the managed retreat of buildings. __________ Local residents are often divided: some demand immediate protective structures, while others argue that such defences only postpone an inevitable adjustment. The underlying difficulty is that any chosen path carries both costs and uncertainties."
+          }
+        ],
+        "items": [
+          {
+            "id": "R14-1",
+            "prompt": "Which sentence best fits the gap?",
+            "inputType": "single_choice",
+            "options": [
+              "Each option involves trade-offs that are not purely technical.",
+              "Most engineers privately believe that sea walls are useless.",
+              "Flooding has decreased in the last decade.",
+              "Tourism has been unaffected by the changes."
+            ],
+            "answer": 0,
+            "skill": "Reading comprehension",
+            "explanation": "The paragraph introduces competing coastal responses; the sentence about trade-offs links these options to the social choices discussed next."
+          }
+        ],
+        "sourceType": "original-practice"
+      }
+    }
+  ]
+}
