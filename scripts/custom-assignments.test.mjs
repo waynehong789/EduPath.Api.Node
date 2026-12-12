@@ -1,3 +1,7 @@
+import sharp from 'sharp';
+import {mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join as joinPath} from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -9,6 +13,7 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  assert.equal(process.env.EDUPATH_DISPOSABLE_DB,'yes');
  assert.equal(new URL(process.env.DATABASE_URL).hostname,'127.0.0.1');
  Object.assign(process.env,{NODE_ENV:'test',DEV_AUTH_ENABLED:'true',PORT:'0'});
+ process.env.PDF_STORE=await mkdtemp(joinPath(tmpdir(),'figures-'));
  const {server}=await import('../dist/server.js');
  t.after(async()=>{server.close();await db.$disconnect()});
  if(!server.listening)await once(server,'listening');
@@ -47,7 +52,25 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  }
  const sample=await db.question.findMany({where:{visibility:'SYSTEM',subject:'thinking'},
   select:{text:true,options:true,correctIndex:true,explanation:true},take:6});
- await edit(sample.slice(0,5));
+ const upload=async(actor,body)=>fetch(url+'/figures',{method:'POST',body,
+  headers:{'content-type':'image/png','x-dev-user-id':actor.displayName}});
+ const png=await sharp({create:{width:20,height:20,channels:3,background:'blue'}}).png().toBuffer();
+ assert.equal((await upload(early,png)).status,403);
+ assert.equal((await upload(teacher,Buffer.from('%PDF'))).status,400);
+ const {id:figure}=await (await upload(teacher,png)).json();
+ const foreignFigure=await (await upload(other,png)).json();
+ const withImage=id=>({...sample[4],options:sample[4].options.map((x,i)=>i?x:x+' ![Square](asset:'+id+')')});
+ for(const id of [foreignFigure.id,randomUUID(),'https://remote']){
+  await call(teacher,base+'/'+paper.id,{...meta,questions:[withImage(id)],revision:paper.revision,
+   passage:'',removedIds:[]},400,'PATCH');
+ }
+ await edit([...sample.slice(0,4),withImage(figure)]);
+ const preview=await call(teacher,base+'/'+paper.id+'/preview');
+ const imagePath='/figures/'+preview.questions[4].questionId+'/'+figure;
+ const download=actor=>fetch(url+imagePath,{headers:{'x-dev-user-id':actor.displayName}});
+ assert.equal((await download(teacher)).status,200);
+ assert.equal((await download(other)).status,404);
+ assert.equal((await download(early)).status,404);
  const payload=()=>({sourceType:'TEACHER_PAPER',title:'Homework',paperId:paper.id,revision:paper.revision,
   durationMinutes:10,dueAt:new Date(Date.now()+300000).toISOString(),requestKey:randomUUID()});
  await call(teacher,path,payload(),409);
@@ -78,6 +101,12 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  assert.equal(active.id,again.id);
  assert.equal(active.deadlineAt,original.dueAt);
  assert.equal(active.total,5);
+ assert.equal(active.items[4].contentVersion,2);
+ assert.deepEqual(active.items.map(({text,options})=>({text,options})),preview.questions.map(({text,options})=>({text,options})));
+ assert.equal((await download(third)).status,404);
+ const before=await download(early);
+ assert.match(before.headers.get('cache-control'),/no-store/);
+ assert.equal(before.status,200);
  assert.doesNotMatch(JSON.stringify(active),/correctIndex|explanation|materialHash|isCorrect/);
  const attempt='/attempts/'+active.id;
  await call(third,attempt,undefined,404);
@@ -89,6 +118,8 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  await call(teacher,path,{...original,requestKey:randomUUID()},409);
  await call(teacher,'/assignments/classrooms/'+b.id,{...payload(),memberIds:[bMember.id,bMember.id]},201);
  const updated=await start(third,(await tasks(third))[0].id,201);
+ assert.equal((await download(third)).status,404);
+ assert.deepEqual(await (await download(early)).arrayBuffer(),await before.arrayBuffer());
  assert.equal(updated.items[4].text,sample[5].text);
  assert.equal((await start(late,second.id,201)).items[4].text,sample[4].text);
  assert.equal((await start(early,first.id)).items[4].text,sample[4].text);

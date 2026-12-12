@@ -85,6 +85,7 @@ def extract(doc,start,end,mode,cache=None):
         except (OSError,ValueError):
             pass
     questions,keys,issues=[],{},[]
+    leading={}
     section=''
     current=None
     answers=False
@@ -124,6 +125,8 @@ def extract(doc,start,end,mode,cache=None):
                 questions.append(current)
                 s=match[2]
             if current is None:
+                if not questions:
+                    leading.setdefault(page,[]).append(s)
                 issues.append(f'p.{page}: unmatched text, check original')
                 continue
             used=True
@@ -162,7 +165,7 @@ def extract(doc,start,end,mode,cache=None):
             issues.append(f'p.{page}: incomplete question {n}')
     for k,v in keys.items():
         issues.append(f'p.{v[0][0]}: unmatched answer {k[0]} {k[1]}')
-    return dict(questions=questions,issues=list(dict.fromkeys(issues)))
+    return dict(questions=questions,passages=[dict(label='',text='\n'.join(lines)) for lines in leading.values()],issues=list(dict.fromkeys(issues)))
 
 if __name__=='__main__':
     with pdf.open(sys.argv[1],filetype='pdf') as doc:

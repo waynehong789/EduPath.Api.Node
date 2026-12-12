@@ -22,6 +22,10 @@ def sample(kind):
             put(p,stem)
         if kind=='rotate':
             p.set_rotation(90)
+    elif kind=='reading':
+        put(p,'First paragraph.')
+        put(d.new_page(),'Second paragraph.\n'+full+'\n2. What is 3 + 2?'+choices)
+        put(d.new_page(),'Answers\n1. A\n2. B')
     elif kind=='cross':
         put(p,stem)
         put(d.new_page(),choices.strip())

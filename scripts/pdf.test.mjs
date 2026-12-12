@@ -106,4 +106,14 @@ test('PDF owner preview, key conflicts, safe retry, correction and approval',asy
  await call(url,undefined,404,b,'DELETE');
  await call(url,undefined,200,a,'DELETE');
  await call(preview,undefined,404);
+ const reading=await call('documents',execFileSync('python',['scripts/test_pdf_import.py','reading']),201);
+ const imported=await call('papers/from-pdf',{title:'Reading',subject:'reading',documentId:reading.id},202);
+ await workOnce(solve);
+ const seen=await call('papers/'+imported.paperId+'/preview');
+ assert.deepEqual(seen.readingGroup.passages.map(p=>p.text),['First paragraph.','Second paragraph.']);
+ assert.equal(seen.passage,'First paragraph.\n\nSecond paragraph.');
+ assert.doesNotMatch(JSON.stringify(seen),/Answers|correctIndex|explanation|documentId/);
+ const links=await db.teacherPaperItem.findMany({where:{paperId:imported.paperId},include:{question:true},orderBy:{ordinal:'asc'}});
+ assert.deepEqual(links.map(i=>i.question.readingGroupId),[seen.readingGroup.id,seen.readingGroup.id]);
+ assert.deepEqual(links.map(i=>i.question.correctIndex),[0,1]);
 });
