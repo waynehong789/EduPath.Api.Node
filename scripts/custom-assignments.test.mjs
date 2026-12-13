@@ -147,6 +147,7 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  assert.equal((await start(early,legacy.id,201)).items.length,12);
  const history='/assignments/'+x.assignment.id+'/report';
  await call(early,history,undefined,403);
+ await call(await user('PARENT'),history,undefined,403);
  const old=await call(teacher,history);
  assert.equal(old.revision,original.revision);
  assert.equal(old.counts.SUBMITTED,1);
@@ -203,7 +204,7 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  const summary=(await call(teacher,path)).assignments.find(a=>a.id===receipt.assignment.id);
  assert.deepEqual([summary.visible,summary.submitted,summary.recipients],[4,1,undefined]);
  const job={teacherId:teacher.id,paperId:paper.id,paperRevision:paper.revision,jobType:'AI',requestConfig:{},usage:{tokens:45,calls:2},generatedCount:3};
- await db.generationJob.createMany({data:[job,{...job,createdAt:new Date(0)}]});
+ await db.generationJob.createMany({data:[job,{...job,createdAt:new Date(0)}].map(row=>({...row,status:'COMPLETED'}))});
  const usage='/assignments/usage?from=2001-01-01T00:00:00Z&to=2099-01-01T00:00:00Z';
  assert.deepEqual(await call(teacher,usage),{jobs:1,questions:3,calls:2,tokens:45});
  assert.equal((await call(other,usage)).jobs,0);
