@@ -119,7 +119,13 @@ app.get('/api/me/results',asyncRoute(async(req,res)=>{
  res.json({results:attempts});
 }));
 app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{
- console.error(err);const code=typeof err==='object'&&err!==null&&'httpStatus'in err?Number((err as any).httpStatus):500;
+ // Parser errors can carry the entire request body. Never log raw exceptions.
+ if(typeof err==='object'&&err!==null&&'type' in err){
+  if(err.type==='entity.parse.failed')return res.status(400).json({error:'Invalid JSON'});
+  if(err.type==='entity.too.large')return res.status(413).json({error:'Request too large'});
+ }
+ const code=typeof err==='object'&&err!==null&&'httpStatus'in err?Number((err as any).httpStatus):500;
+ if(code>=500)console.error('API request failed',code);
  res.status(code).json({error:code===500?'Server error':String((err as Error).message)});
 });
 const port=Number(process.env.PORT||4000);

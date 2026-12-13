@@ -1,3 +1,4 @@
+import {verifyJourney} from './paper-journey.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -69,6 +70,7 @@ test('PDF owner preview, key conflicts, safe retry, correction and approval',asy
  p=await call(path+'/questions/'+p.questions[0].id+'/approve',{revision:p.revision});
  p=await call(path+'/approve',{revision:p.revision});
  assert.equal(p.status,'READY');
+ await verifyJourney(server,a,student,p,false);
  assert.deepEqual((await call(path+'/preview')).questions,[{text:item.text,options:item.options}]);
  const noKey=await call('papers/from-pdf',{...meta,end:1,answers:'none'},202);
  await workOnce(solve);
@@ -116,4 +118,6 @@ test('PDF owner preview, key conflicts, safe retry, correction and approval',asy
  const links=await db.teacherPaperItem.findMany({where:{paperId:imported.paperId},include:{question:true},orderBy:{ordinal:'asc'}});
  assert.deepEqual(links.map(i=>i.question.readingGroupId),[seen.readingGroup.id,seen.readingGroup.id]);
  assert.deepEqual(links.map(i=>i.question.correctIndex),[0,1]);
+ await db.uploadedDocument.update({where:{id:reading.id},data:{expiresAt:new Date(0)}});
+ await call('documents/'+reading.id+'/preview?page=1',undefined,404);
 });

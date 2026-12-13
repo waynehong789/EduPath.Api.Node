@@ -1,3 +1,4 @@
+import {verifyJourney} from './paper-journey.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -110,6 +111,13 @@ test('persistent AI jobs, partial recovery, isolation and cancellation',async t=
  const {server}=await import('../dist/server.js');
  t.after(async()=>{server.close();await db.$disconnect()});
  if(!server.listening)await once(server,'listening');
+ const endpoint='http://127.0.0.1:'+server.address().port+'/api/me';
+ const log=t.mock.method(console,'error',()=>{});
+ const malformed=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:'{"private-marker":'});
+ assert.equal(malformed.status,400);
+ assert.doesNotMatch(await malformed.text(),/private-marker/);
+ assert.equal(log.mock.callCount(),0);
+ log.mock.restore();
  const a=randomUUID(),b=randomUUID(),student=randomUUID();
  for(const name of [a,b,student])await db.user.create({data:{
   authSubject:'dev:'+name,displayName:name,role:name===student?'STUDENT':'TEACHER'}});
@@ -230,4 +238,18 @@ test('persistent AI jobs, partial recovery, isolation and cancellation',async t=
  await call('jobs/'+quota.jobId+'/retry',{});
  await workOnce(good);
  assert.equal((await call('jobs/'+quota.jobId)).status,'COMPLETED');
+ const route='papers/'+quota.paperId;
+ let recovered=await call(route);
+ for(const question of recovered.questions)
+  recovered=await call(route+'/questions/'+question.id+'/approve',{revision:recovered.revision});
+ recovered=await call(route+'/approve',{revision:recovered.revision});
+ await verifyJourney(server,a,student,recovered,true);
+ const outage=await call('papers/generate',config,202);
+ await workOnce(()=>{throw new GenerationError('HTTP_503')});
+ const waiting=await call('jobs/'+outage.jobId);
+ assert.equal(waiting.errorCode,'HTTP_503');
+ assert.equal(waiting.generatedCount,0);
+ await workOnce(good);
+ assert.equal((await call('jobs/'+outage.jobId)).status,'COMPLETED');
+ assert.equal((await call('papers/'+outage.paperId)).questions.length,1);
 });
