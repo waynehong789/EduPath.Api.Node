@@ -13,14 +13,19 @@ const meta=z.strictObject({
  yearLevel:z.number().int().min(1).max(12).nullable()
 });
 const version=z.strictObject({revision:z.number().int().positive()});
-const question=z.strictObject({
- id:z.string().min(1).optional(),text:z.string().trim().min(1),
+const draftQuestion=z.strictObject({
+ passageIndex:z.number().int().nonnegative().optional(),
+ id:z.string().min(1).optional(),text:z.string().trim(),
+ options:z.array(z.string().trim()),
+ correctIndex:z.number().int().nonnegative().nullable(),explanation:z.string().trim().default('')
+});
+const question=draftQuestion.extend({
+ text:z.string().trim().min(1),
  options:z.array(z.string().trim().min(1)).min(2).max(8)
-  .refine(xs=>new Set(xs.map(x=>x.toLowerCase())).size===xs.length),
- correctIndex:z.number().int().nonnegative().nullable(),explanation:z.string().trim()
+  .refine(xs=>new Set(xs.map(x=>x.toLowerCase())).size===xs.length)
 }).refine(q=>q.correctIndex===null||q.correctIndex<q.options.length);
-const draft=meta.extend({...version.shape,passage:z.string().trim(),
- questions:z.array(question),removedIds:z.array(z.string())});
+const draft=meta.extend({...version.shape,passage:z.string().trim(),passages:z.array(z.string().trim()).min(1).optional(),
+ questions:z.array(draftQuestion),removedIds:z.array(z.string())});
 const query=z.strictObject({
  page:z.coerce.number().int().min(1).max(100000).default(1),
  subject:subject.optional(),status:z.nativeEnum(PaperStatus).optional(),
@@ -66,7 +71,7 @@ function complete(p:Paper,q:Q){
  return q.ownerId===p.teacherId && q.visibility==='PRIVATE' && q.subject===p.subject &&
   q.questionType==='MULTIPLE_CHOICE' && validFigures(q,data) &&
   (p.subject!=='reading'||Boolean(passageOf(q).trim())) &&
-  question.safeParse(data).success && data.correctIndex!==null && Boolean(data.explanation.trim()) &&
+  question.safeParse(data).success && data.correctIndex!==null &&
   q.contentHash===fingerprint(p.subject,passageOf(q),data);
 }
 function approved(p:Paper,q:Q){
@@ -84,6 +89,7 @@ export async function approvedPaper(tx:Prisma.TransactionClient,teacherId:string
  const paper=await tx.teacherPaper.findFirst({where:{id,teacherId},include});
  if(!paper)fail(404,'Paper not found.');
  if(paper.status!=='READY'||paper.revision!==revision||!paper.approvedAt||
+    (paper.sourceType==='PDF'&&!pdfInfo(paper)?.checked)||
     !paper.items.length||!paper.items.every(i=>approved(paper,i.question))){
   fail(409,'Paper changed or needs review. Refresh and select an approved version.');
  }
@@ -95,17 +101,34 @@ function pdfInfo(p:Paper){
  const j=p.jobs[0];
  if(p.sourceType!=='PDF'||!j)return;
  const data=j.usage as {checked:boolean;issues:string[]}|null;
- const range=j.requestConfig as {start:number;end:number;useAI?:boolean};
- return {documentId:j.documentId,useAI:range.useAI,start:range.start,end:range.end,checked:data?.checked??false,
+ const range=j.requestConfig as {start:number;end:number;useAI?:boolean;answers?:string};
+ return {documentId:j.documentId,useAI:range.useAI,answers:range.answers,start:range.start,end:range.end,checked:data?.checked??false,
   issues:data?.issues??[],available:['COMPLETED','PARTIALLY_COMPLETED'].includes(j.status)};
 }
+function readingLayout(p:Paper){
+ const groups=new Map<string|null,number>();
+ const texts:string[]=[];
+ const indices=p.items.map(({question:q})=>{
+  if(!groups.has(q.readingGroupId)){
+   groups.set(q.readingGroupId,texts.length);
+   texts.push(passageOf(q));
+  }
+  return groups.get(q.readingGroupId)!;
+ });
+ return {texts,indices};
+}
 function view(p:Paper,preview=false){
+ const {texts,indices}=readingLayout(p);
+ const multi=p.subject==='reading'&&texts.length>1;
  const {id,title,subject,status,sourceType,revision,yearLevel,durationMinutes}=p;
- return {...(preview?{contentVersion:2,readingGroup:p.items.length?
+ return {...(preview?{contentVersion:2,readingGroup:!multi&&p.items.length?
    publicReading(snapshotOf(p.items[0].question).readingGroup):undefined}:{}),id,title,subject,status,sourceType,revision,yearLevel,durationMinutes,pdf:preview?undefined:pdfInfo(p),jobId:preview?undefined:p.jobs[0]?.id,
-  passage:passageOf(p.items[0]?.question),
-  questions:p.items.map(({question:q})=>preview?{...(q.assets.length?{questionId:q.id}:{}),text:q.text,options:q.options}:
-   {...input(q),...(q.sourceDocumentId?{pdf:q.validationResult,answerSource:q.answerSource}:{}),approved:approved(p,q)})};
+  passage:texts[0]??'',...(!preview&&multi?{passages:texts}:{}),
+  questions:p.items.map(({question:q},i)=>preview?
+   {...(q.assets.length?{questionId:q.id}:{}),text:q.text,options:q.options,
+    ...(multi?{readingGroup:publicReading(snapshotOf(q).readingGroup)}:{})}:
+   {...input(q),...(multi?{passageIndex:indices[i]}:{}),
+    ...(q.sourceDocumentId?{pdf:q.validationResult,answerSource:q.answerSource}:{}),approved:approved(p,q)})};
 }
 async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,data:z.infer<typeof draft>){
  const old=new Map(p.items.map(i=>[i.questionId,i]));
@@ -113,22 +136,40 @@ async function replaceItems(tx:Prisma.TransactionClient,p:Paper,targetId:string,
  if(ids.length!==old.size||new Set(ids).size!==ids.length||ids.some(id=>!old.has(id)))
   fail(400,'Include every original question exactly once, including removals.');
  const copy=targetId!==p.id;
- const passage=data.subject==='reading'?data.passage:'';
- const existing=p.items[0]?.question;
- let groupId=!copy&&passage===passageOf(existing)?existing?.readingGroupId:null;
- if(passage&&!groupId&&data.questions.length){
-  groupId=randomUUID();
-  await tx.readingGroup.create({data:{id:groupId,ownerId:p.teacherId,title:'Reading passage',
-   kind:'manual',passages:[{label:'',text:passage}],contentHash:hash(passage)}});
+ const reading=data.subject==='reading';
+ if(reading&&!data.passages&&readingLayout(p).texts.length>1)
+  fail(409,'Reload this paper to edit its reading groups.');
+ const texts=reading?(data.passages??[data.passage]):[''];
+ const linked=new Set(data.questions.map(q=>q.passageIndex??0));
+ if(reading&&(data.questions.some(q=>(q.passageIndex??0)>=texts.length||
+    (texts.length>1&&q.passageIndex===undefined))||
+    texts.some((text,i)=>!linked.has(i)&&(texts.length>1||!!text))))
+  fail(400,'Link each question to a passage and remove unused passages.');
+ const groups=new Map<number,string>();
+ const used=new Set<string>();
+ for(const [index,text] of texts.entries()){
+  if(!text)continue;
+  const match=!copy&&p.items.find(({question:q})=>q.readingGroupId&&!used.has(q.readingGroupId)&&passageOf(q)===text);
+  const id=match&&match.question.readingGroupId||randomUUID();
+  if(!match)await tx.readingGroup.create({data:{id,ownerId:p.teacherId,title:'Reading passage',
+   kind:'manual',passages:[{label:'',text}],contentHash:hash(text)}});
+  groups.set(index,id);
+  used.add(id);
  }
  // Replace links atomically. Prior questions and their review evidence stay immutable.
  if(!copy)await tx.teacherPaperItem.deleteMany({where:{paperId:p.id,teacherId:p.teacherId}});
  for(const [ordinal,item] of data.questions.entries()){
   const link=item.id?old.get(item.id):undefined;
   const previous=link?.question;
+  const index=reading?item.passageIndex??0:0;
+  const passage=texts[index];
+  const groupId=groups.get(index)??null;
   const contentHash=fingerprint(data.subject,passage,item);
+  // Unedited OCR fragments must not prevent saving a different question.
+  if(!(previous?.sourceDocumentId&&previous.contentHash===contentHash)&&!question.safeParse(item).success)
+   fail(400,'Question '+(ordinal+1)+' needs text, 2–8 distinct options and a valid answer selection.');
   let questionId=previous?.id;
-  if(copy||!previous||previous.contentHash!==contentHash){
+  if(copy||!previous||previous.contentHash!==contentHash||previous.readingGroupId!==groupId){
    const refs=figures([passage,item.text,...item.options]);
    await checkFiles(p.teacherId,refs.map(r=>r.id));
    const created=await tx.question.create({data:{
@@ -159,15 +200,42 @@ paperRoutes.use((req,res,next)=>{
  if(req.actor?.role!=='TEACHER')return res.status(403).json({error:'Teachers only.'});
  next();
 });
+const libraryFields={...select,_count:{select:{items:true,assignments:true,
+ jobs:{where:{status:{in:['QUEUED','PROCESSING','VALIDATING']}}}
+}}} satisfies Prisma.TeacherPaperSelect;
+function deletionBlock(p:Prisma.TeacherPaperGetPayload<{select:typeof libraryFields}>){
+ if(p._count.assignments)return 'Assigned papers are kept for student history.';
+ if(p.status==='PROCESSING'||p._count.jobs)return 'Cancel the active job before deleting this paper.';
+ if(p.sourceType==='SYSTEM')return 'System papers cannot be deleted.';
+ return null;
+}
 paperRoutes.get('/',route(async(req,res)=>{
  const {page,title,...filters}=parse(query,req.query);
  const where={...filters,teacherId:req.actor!.id,title:{contains:title,mode:'insensitive' as const}};
  const [papers,total]=await db.$transaction([
-  db.teacherPaper.findMany({where,select:{...select,_count:{select:{items:true}}},
+  db.teacherPaper.findMany({where,select:libraryFields,
    orderBy:[{updatedAt:'desc'},{id:'asc'}],skip:(page-1)*10,take:10}),
   db.teacherPaper.count({where})
  ]);
- res.json({papers,total});
+ res.json({papers:papers.map(p=>({...p,_count:{items:p._count.items},deleteBlocked:deletionBlock(p)})),total});
+}));
+paperRoutes.delete('/:id',route(async(req,res)=>{
+ const teacherId=req.actor!.id,id=String(req.params.id);
+ const {revision}=parse(version,req.body);
+ await db.$transaction(async tx=>{
+  // Match the retry/cancel lock order, then exclude concurrent edits and assignments.
+  await tx.$queryRaw`SELECT id FROM "GenerationJob" WHERE "paperId"=${id} AND "teacherId"=${teacherId} ORDER BY id FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM "TeacherPaper" WHERE id=${id} AND "teacherId"=${teacherId} FOR UPDATE`;
+  const paper=await tx.teacherPaper.findFirst({where:{teacherId,id},select:libraryFields});
+  if(!paper)fail(404,'Paper not found.');
+  if(paper.revision!==revision)fail(409,'This paper changed. Review the latest version before deleting it.');
+  const reason=deletionBlock(paper);
+  if(reason)fail(409,reason);
+  await tx.generationJob.deleteMany({where:{paperId:id,teacherId}});
+  // Item links cascade. Bank questions, review evidence and shared originals remain.
+  await tx.teacherPaper.delete({where:{id,teacherId,revision}});
+ });
+ res.json({deleted:true});
 }));
 paperRoutes.post('/',route(async(req,res)=>{
  const data=parse(meta,req.body);
@@ -195,19 +263,20 @@ function mutate(action:Action){
     fail(409,'This paper is read-only.');
    if(p.revision!==revision)fail(409,'Newer version available. Your edits are still here. Reopen the paper to reload.');
    const pdf=pdfInfo(p);
-   if(p.sourceType==='PDF'&&['duplicate','review','approve'].includes(action)&&!pdf?.checked)
+   if(p.sourceType==='PDF'&&['duplicate','approve'].includes(action)&&!pdf?.checked)
     fail(409,'Compare every page and resolve missing content and answer conflicts first.');
    if(action==='confirm-source'){
     if(!pdf?.available||pdf.checked||!p.items.length||p.items.some(i=>!complete(p,i.question)))
-     fail(409,'Complete all questions, answers and explanations first.');
+     fail(409,'Complete the questions, select all answers and check any reading material first.');
     const j=p.jobs[0];
     await tx.generationJob.update({where:{id:j.id},data:{usage:{...j.usage as object,checked:true,checkedAt:new Date().toISOString(),teacherId}}});
    }
    if(action==='duplicate'){
     const {subject,yearLevel,durationMinutes}=p;
     const title=('Copy of '+p.title).slice(0,100);
+    const {texts,indices}=readingLayout(p);
     const data=parse(draft,{subject,yearLevel,durationMinutes,title,revision,removedIds:[],
-     passage:passageOf(p.items[0]?.question),questions:p.items.map(i=>input(i.question))});
+     passage:texts[0]??'',passages:texts.length?texts:undefined,questions:p.items.map((i,n)=>({...input(i.question),passageIndex:indices[n]}))});
     const copy=await tx.teacherPaper.create({data:{teacherId,title,subject,yearLevel,durationMinutes}});
     await replaceItems(tx,p,copy.id,data);
     return tx.teacherPaper.findUniqueOrThrow({where:{id:copy.id},include});
@@ -231,7 +300,7 @@ function mutate(action:Action){
    if(edit)await replaceItems(tx,p,id,edit);
    if(action==='review'){
     const q=p.items.find(i=>i.questionId===req.params.questionId)?.question;
-    if(!q||!complete(p,q)||approved(p,q))fail(400,'Check the answer, explanation and reading material before approval.');
+    if(!q||!complete(p,q)||approved(p,q))fail(400,'Check this question, its options, answer and any reading material before approval.');
     await tx.questionReviewLog.create({data:{questionId:q.id,reviewerId:teacherId,
      revision:q.revision,contentHash:q.contentHash,decision:'APPROVED'}});
     await tx.question.update({where:{id:q.id,ownerId:teacherId},data:{reviewState:'APPROVED'}});

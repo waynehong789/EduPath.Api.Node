@@ -191,6 +191,7 @@ model Attempt {
 
 model Assignment {
  id String @id @default(cuid())
+ deletedAt DateTime?
  classroomId String
  classroom Classroom @relation(fields:[classroomId], references:[id], onDelete:Restrict)
  title String

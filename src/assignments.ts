@@ -33,8 +33,9 @@ async function assignCustom(teacherId:string,classroomId:string,input:z.infer<ty
   // A retry waits for the original commit, then returns its receipt even if the paper has since changed.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${teacherId+':'+requestKey},0))`;
   const prior=await tx.assignment.findUnique({
-   where:{paperOwnerId_requestKey:{paperOwnerId:teacherId,requestKey}},select:{id:true,requestHash:true}
+   where:{paperOwnerId_requestKey:{paperOwnerId:teacherId,requestKey}},select:{id:true,requestHash:true,deletedAt:true}
   });
+  if(prior?.deletedAt)return {status:409,body:{error:'This assignment was deleted. Create a new assignment.'}};
   if(prior)return prior.requestHash===requestHash
    ?{status:200,body:{assignment:{id:prior.id}}}
    :{status:409,body:{error:'Request key already used for a different assignment.'}};
@@ -98,11 +99,31 @@ assignmentRoutes.get('/usage', route(async(req,res)=>{
  return res.json(totals);
 }));
 
+assignmentRoutes.delete('/:id',route(async(req,res)=>{
+ const actor=req.actor!;
+ if(actor.role!=='TEACHER')return res.status(403).json({error:'Only teachers can delete assignments.'});
+ const id=req.params.id;
+ const deleted=await db.$transaction(async tx=>{
+  const changed=await tx.assignment.updateMany({
+   where:{id,deletedAt:null,classroom:{teacherId:actor.id}},data:{deletedAt:new Date()}
+  });
+  if(!changed.count)return false;
+  // Starts lock the assignment first. Wait for any save/submit already in flight
+  // before the withdrawal becomes visible to the teacher.
+  await tx.$queryRaw`SELECT a.id FROM "Attempt" a
+   JOIN "AssignmentRecipient" r ON r.id=a."assignmentRecipientId"
+   WHERE r."assignmentId"=${id} AND a.status='IN_PROGRESS' FOR UPDATE OF a`;
+  return true;
+ });
+ if(!deleted)return res.status(404).json({error:'Assignment unavailable.'});
+ return res.json({deleted:true});
+}));
+
 assignmentRoutes.get('/:id/report',route(async(req,res)=>{
  const actor=req.actor!;
  if(actor.role!=='TEACHER')return res.status(403).json({error:'Teachers only.'});
  const a=await db.assignment.findFirst({
-  where:{id:req.params.id,classroom:{teacherId:actor.id}},
+  where:{id:req.params.id,deletedAt:null,classroom:{teacherId:actor.id}},
   select:{paper:true,dueAt:true,teacherPaperRevision:true,recipients:{
    where:{membership:{is:approvedMembership}},
    select:{id:true,membership:{select:{student:{select:{displayName:true}}}},
@@ -154,7 +175,7 @@ assignmentRoutes.get('/:id/report/:recipient',route(async(req,res)=>{
  const attempt=await db.attempt.findFirst({
   where:{status:'SUBMITTED',assignmentRecipient:{is:{
    id:req.params.recipient,assignmentId:req.params.id,membership:{is:approvedMembership},
-   assignment:{classroom:{teacherId:actor.id}}
+   assignment:{deletedAt:null,classroom:{teacherId:actor.id}}
   }}},include:orderedItems
  });
  if(!attempt)return res.status(404).json({error:'Submission unavailable.'});
@@ -166,7 +187,7 @@ assignmentRoutes.get('/classrooms/:id', route(async (req, res) => {
  if (actor.role !== 'TEACHER') return res.status(403).json({error: 'Only teachers can view classroom assignments.'});
  const classroom = await db.classroom.findFirst({
   where: {id: req.params.id, teacherId: actor.id},
-  select: {assignments: {orderBy: {createdAt: 'desc'}, select: {
+  select: {assignments: {where:{deletedAt:null},orderBy: {createdAt: 'desc'}, select: {
    ...assignmentFields,
    recipients: {where: {membership: {is: approvedMembership}}, select: {
     attempt: {select: {status:true}}
@@ -226,7 +247,7 @@ assignmentRoutes.get('/mine', route(async (req, res) => {
  const actor = req.actor!;
  if (actor.role !== 'STUDENT') return res.status(403).json({error: 'Only students can view assigned tasks.'});
  const rows = await db.assignmentRecipient.findMany({
-  where: {membership: {is: {...approvedMembership, studentId: actor.id}}},
+  where: {assignment:{deletedAt:null},membership: {is: {...approvedMembership, studentId: actor.id}}},
   orderBy: [{assignment: {dueAt: 'asc'}}, {id: 'asc'}],
   select: {id: true, attempt: {select: attemptFields}, assignment: {select: {
    ...assignmentFields, classroom: {select: {name: true}}
@@ -243,8 +264,10 @@ assignmentRoutes.post('/:id/start', route(async (req, res) => {
  const actor = req.actor!;
  if (actor.role !== 'STUDENT') return res.status(403).json({error: 'Only students can start assigned tasks.'});
  const result = await db.$transaction(async tx => {
-  const where = {id: req.params.id, membership: {is: {...approvedMembership, studentId: actor.id}}};
-  if (!await tx.assignmentRecipient.findFirst({where, select: {id: true}})) return {status: 404} as const;
+  const where = {id: req.params.id, assignment:{deletedAt:null},membership: {is: {...approvedMembership, studentId: actor.id}}};
+  const recipient=await tx.assignmentRecipient.findFirst({where, select:{assignmentId:true}});
+  if(!recipient)return {status:404} as const;
+  await tx.$queryRaw`SELECT id FROM "Assignment" WHERE id=${recipient.assignmentId} FOR SHARE`;
   // Serialize starts for this recipient so repeated requests use the same attempt.
   await tx.$queryRaw`SELECT "id" FROM "AssignmentRecipient" WHERE "id" = ${req.params.id} FOR UPDATE`;
   const row = await tx.assignmentRecipient.findFirst({

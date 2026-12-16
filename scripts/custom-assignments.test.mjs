@@ -142,7 +142,7 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  assert.equal((await start(late,retry.id)).status,'EXPIRED');
  await db.classroomStudent.update({where:{id:bMember.id},data:{approvedAt:null}});
  await call(third,'/attempts/'+updated.id,undefined,404);
- await call(teacher,path,{subject:'math',mode:'DAILY',title:'Legacy',dueAt:original.dueAt},201);
+ const legacyReceipt=await call(teacher,path,{subject:'math',mode:'DAILY',title:'Legacy',dueAt:original.dueAt},201);
  const legacy=(await tasks(early)).find(t=>t.mode==='DAILY');
  assert.equal((await start(early,legacy.id,201)).items.length,12);
  const history='/assignments/'+x.assignment.id+'/report';
@@ -208,6 +208,33 @@ test('custom assignments: ownership, concurrency, grading and historical snapsho
  const usage='/assignments/usage?from=2001-01-01T00:00:00Z&to=2099-01-01T00:00:00Z';
  assert.deepEqual(await call(teacher,usage),{jobs:1,questions:3,calls:2,tokens:45});
  assert.equal((await call(other,usage)).jobs,0);
+ const remove=(actor,id,status=200)=>call(actor,'/assignments/'+id,undefined,status,'DELETE');
+ await remove(other,x.assignment.id,404);
+ await remove(early,x.assignment.id,403);
+ const unfinished=await start(late,second.id);
+ assert.equal((await download(late)).status,200);
+ assert.deepEqual(await remove(teacher,x.assignment.id),{deleted:true});
+ await remove(teacher,x.assignment.id,404);
+ assert.ok(!(await call(teacher,path)).assignments.some(row=>row.id===x.assignment.id));
+ assert.ok(!(await tasks(early)).some(row=>row.id===first.id));
+ assert.ok(!(await tasks(late)).some(row=>row.id===second.id));
+ await start(late,second.id,404);
+ const stopped='/attempts/'+unfinished.id;
+ await call(late,stopped,undefined,404);
+ await call(late,stopped+'/answers',answer,404,'PATCH');
+ await call(late,stopped+'/submit',{},404);
+ assert.equal((await download(late)).status,404);
+ await call(teacher,history,undefined,404);
+ await call(teacher,history+'/'+first.id,undefined,404);
+ assert.equal((await call(teacher,review)).score,1);
+ assert.equal((await call(early,attempt)).score,1);
+ assert.equal((await download(early)).status,200);
+ await call(teacher,path,original,409);
+ await remove(teacher,legacyReceipt.assignment.id);
+ await start(early,legacy.id,404);
+ await remove(teacher,receipt.assignment.id);
+ await start(users[4],ids[4],404);
+ assert.equal((await call(teacher,base+'/'+paper.id)).status,'READY');
 });
 
 test('nested reading data uses an explicit student projection',()=>{

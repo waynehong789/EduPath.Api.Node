@@ -33,6 +33,10 @@ export async function verifyJourney(server, teacher, student, paper, selected){
  const start='/assignments/'+task.id+'/start';
  const active=safe(await call(student,start,{},201));
  assert.equal(active.items.length,paper.questions.length);
+ if(paper.passages){
+  assert.deepEqual(active.items.map(item=>item.readingGroup.passages.map(part=>part.text).join('\n\n')),
+   paper.questions.map(q=>paper.passages[q.passageIndex]));
+ }
  const path='/attempts/'+active.id;
  const selectedIndex=paper.questions[0].correctIndex;
  safe(await call(student,path+'/answers',{questionId:active.items[0].questionId,selectedIndex},200,'PATCH'));

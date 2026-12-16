@@ -64,6 +64,7 @@ figureRoutes.get('/:questionId/:id',async(req,res,next)=>{
    kind:'STUDENT_PNG',documentId:null,question:{is:actor.role==='TEACHER'?{ownerId:actor.id}:
     {items:{some:{attempt:{is:{
      assignmentRecipient:{is:{membership:{is:{approvedAt:{not:null}}}}},
+     OR:[{status:{in:['SUBMITTED','EXPIRED']}},{assignmentRecipient:{is:{assignment:{deletedAt:null}}}}],
      ...(actor.role==='STUDENT'?{userId:actor.id}:{
       status:{in:['SUBMITTED','EXPIRED']},user:{is:{parentLinks:{some:{parentId:actor.id,approvedAt:{not:null}}}}}
      })
