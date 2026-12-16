@@ -66,8 +66,10 @@ test('PDF owner preview, key conflicts, safe retry, correction and approval',asy
  assert.equal(p.questions[0].answerSource,'TEACHER_PROVIDED');
  assert.equal(p.questions[0].pdf.page,1);
  await call('jobs/'+jobId+'/retry',{},409);
- p=await call(path+'/confirm-source',{revision:p.revision});
  p=await call(path+'/questions/'+p.questions[0].id+'/approve',{revision:p.revision});
+ assert.equal(p.pdf.checked,false);
+ await call(path+'/approve',{revision:p.revision},409);
+ p=await call(path+'/confirm-source',{revision:p.revision});
  p=await call(path+'/approve',{revision:p.revision});
  assert.equal(p.status,'READY');
  await verifyJourney(server,a,student,p,false);
@@ -95,10 +97,16 @@ test('PDF owner preview, key conflicts, safe retry, correction and approval',asy
  assert.equal(localPaper.questions[0].explanation,'');
  assert.equal((await call('jobs/'+omitted.jobId)).status,'COMPLETED');
  const off=await call('papers/from-pdf',{...local,useAI:false},202);
+ const pending=await call('papers/'+off.paperId);
+ await call('papers/'+off.paperId,{revision:pending.revision},409,a,'DELETE');
  await workOnce(unexpectedAI);
  await call('jobs/'+off.jobId+'/retry',{useAI:true});
  await workOnce(unexpectedAI);
  assert.equal(calls,0);
+ const unwanted=await call('papers/'+off.paperId);
+ await call('papers/'+off.paperId,{revision:unwanted.revision},200,a,'DELETE');
+ await call('jobs/'+off.jobId,undefined,404);
+ await call(preview);
  const fallback=await call('papers/from-pdf',{...meta,end:1},202);
  await workOnce(async()=>{throw Error('NOT_CONFIGURED')});
  const manual=await call('papers/'+fallback.paperId);
@@ -118,6 +126,54 @@ test('PDF owner preview, key conflicts, safe retry, correction and approval',asy
  const links=await db.teacherPaperItem.findMany({where:{paperId:imported.paperId},include:{question:true},orderBy:{ordinal:'asc'}});
  assert.deepEqual(links.map(i=>i.question.readingGroupId),[seen.readingGroup.id,seen.readingGroup.id]);
  assert.deepEqual(links.map(i=>i.question.correctIndex),[0,1]);
+ const route='papers/'+imported.paperId;
+ let draft=await call(route);
+ const saveAnswers=async second=>call(route,{
+  revision:draft.revision,title:draft.title,subject:draft.subject,yearLevel:null,durationMinutes:null,
+  passage:draft.passage,removedIds:[],
+  questions:draft.questions.map(({id,text,options},index)=>({id,text,options,correctIndex:index?second:0}))
+ },200,a,'PATCH');
+ const review=(index,status=200)=>call(route+'/questions/'+draft.questions[index].id+'/approve',{revision:draft.revision},status);
+ draft=await saveAnswers(null);
+ draft=await review(0);
+ assert.equal(draft.questions[0].explanation,'');
+ assert.equal(draft.questions[0].approved,true);
+ assert.equal(draft.pdf.checked,false);
+ await review(1,400);
+ draft=await saveAnswers(1);
+ assert.equal(draft.questions[0].approved,true);
+ draft=await review(1);
+ await call(route+'/approve',{revision:draft.revision},409);
+ draft=await call(route+'/confirm-source',{revision:draft.revision});
+ assert.equal((await call(route+'/approve',{revision:draft.revision})).status,'READY');
  await db.uploadedDocument.update({where:{id:reading.id},data:{expiresAt:new Date(0)}});
  await call('documents/'+reading.id+'/preview?page=1',undefined,404);
+ const multi=await call('documents',execFileSync('python',['scripts/test_pdf_import.py','groups']),201);
+ const task=await call('papers/from-pdf',{title:'Groups',subject:'reading',documentId:multi.id},202);
+ await workOnce(unexpectedAI);
+ const urlGroups='papers/'+task.paperId;
+ let grouped=await call(urlGroups);
+ assert.deepEqual(grouped.passages,['First paragraph.','Passage 2\nSecond paragraph.\n\nContinuation.']);
+ assert.deepEqual(grouped.questions.map(q=>q.passageIndex),[0,0,1]);
+ const editGroups=(passages,indices,status=200)=>call(urlGroups,{
+  revision:grouped.revision,title:grouped.title,subject:'reading',yearLevel:null,durationMinutes:null,
+  passage:grouped.passage,passages,removedIds:[],
+  questions:grouped.questions.map(({id,text,options,correctIndex},i)=>({id,text,options,correctIndex,passageIndex:indices[i]}))
+ },status,a,'PATCH');
+ await editGroups(grouped.passages,[0,0,2],400);
+ const approveGroup=i=>call(urlGroups+'/questions/'+grouped.questions[i].id+'/approve',{revision:grouped.revision});
+ for(const i of [0,1,2])grouped=await approveGroup(i);
+ grouped=await editGroups(['First paragraph.','Edited second passage.'],[0,1,1]);
+ assert.deepEqual(grouped.questions.map(q=>q.approved),[true,false,false]);
+ const previewGroups=await call(urlGroups+'/preview');
+ assert.deepEqual(previewGroups.questions.map(q=>q.readingGroup.passages[0].text),
+  ['First paragraph.','Edited second passage.','Edited second passage.']);
+ for(const i of [1,2])grouped=await approveGroup(i);
+ grouped=await call(urlGroups+'/confirm-source',{revision:grouped.revision});
+ grouped=await call(urlGroups+'/approve',{revision:grouped.revision});
+ const duplicate=await call(urlGroups+'/duplicate',{revision:grouped.revision});
+ assert.deepEqual(duplicate.passages,grouped.passages);
+ assert.deepEqual(duplicate.questions.map(q=>q.passageIndex),[0,1,1]);
+ await verifyJourney(server,a,student,grouped,false);
+ await call('documents/'+multi.id,undefined,200,a,'DELETE');
 });

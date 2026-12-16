@@ -62,19 +62,31 @@ For isolated integration tests, use a disposable seeded local database, set `EDU
 `GET /api/health`, `GET /api/me`, `GET /api/tests`, `POST /api/attempts`, `GET /api/attempts/:id`, `PATCH /api/attempts/:id/answers`, `POST /api/attempts/:id/submit`, `GET /api/me/results`.
 
 Every attempt is scoped to its authenticated user. Question answers are returned only after submission/expiry, and snapshots preserve historical grading. Legacy questions are not automatically certified as independently reviewed.
+## Removing classroom assignments
+
+Deploy migration `20261216010000_assignment_withdrawal` before starting the updated API. On Windows stop the API and worker using this checkout before regenerating Prisma. Check the database target and backup, run `npm.cmd run db:deploy` and `npm.cmd run build`, then restart both services.
+
+The classroom owner can use **Manage assignments → expand a task → Delete assignment**. DELETE /api/assignments/:id sets Assignment.deletedAt for the entire assignment. It removes the task from both lists, closes the assignment report and stops unfinished attempts. Completed results remain available in individual result history. Keep the original paper, snapshots and recipient links. An older API ignores the withdrawal flag and can expose deleted tasks again. Preserve the column and withdrawal checks during rollback.
+
 ## Teacher PDF imports
+
+For Reading papers, the importer looks for passage headings and blocks of prose between question groups. Check the linked question numbers in **Reading passages** and adjust the passage selector on each question. Changes to a passage require a new review of its linked questions. Existing papers keep their saved associations. Use **Rescan into new draft** to import an older PDF with the new grouping rules.
 
 Run the API and worker from this directory with the same private filesystem and Python environment. Tested on 64-bit Windows with Python 3.12. Install the local decoder and OCR dependencies before enabling uploads.
 
 ```powershell
 python -m pip install --target .venv/Lib/site-packages -r scripts/requirements-pdf.txt
+Invoke-WebRequest -UseBasicParsing -Uri https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata -OutFile .venv/eng.traineddata
+if ((Get-FileHash .venv/eng.traineddata).Hash -ne '7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2') { throw 'Unexpected OCR model checksum' }
 python scripts/test_pdf_import.py
 npm.cmd run build
 npm.cmd run worker
 ```
 
+For English scans with invisible OCR text, the worker uses PyMuPDF with local Tesseract data. PDF_TESSDATA can point to another directory containing eng.traineddata. Without that file the worker falls back to RapidOCR. Use **Rescan into new draft** to compare a fresh local extraction with an existing paper. Both drafts reference the same original. Check flagged near-duplicate pages and additional passages before approval.
+
 Set PDF_PYTHON to override the Python executable. PDF_STORE defaults to .private-pdf under the API working directory. Restrict access to the service accounts, keep the directory outside static hosting and use an encrypted volume. The API and worker need read/write access. The worker removes expired originals and cached page text hourly after 30 days. A teacher can delete them earlier. Drafts, source references and snapshots remain. Preview returns one authenticated, uncached PNG per request.
 
-Upload raw application/pdf to POST /api/teacher/documents, then send documentId, title, subject and optional start, end, answers (auto, yes or none), yearLevel and durationMinutes to POST /api/teacher/papers/from-pdf. Limits are 25 MiB, 50 pages, 150 questions, 2 GiB per decoder, 20 seconds for inspection or preview and 155 seconds for extraction. Use smaller ranges if processing times out. Retry before editing. Verify original numbering, every option, answers and missing material before confirming the source and approving questions.
+Upload raw application/pdf to POST /api/teacher/documents, then send documentId, title, subject and optional start, end, answers (auto, yes or none), yearLevel and durationMinutes to POST /api/teacher/papers/from-pdf. Limits are 25 MiB, 50 pages, 150 questions, 2 GiB per decoder, 20 seconds for inspection or preview and 155 seconds for extraction. Use smaller ranges if processing times out. Retry before editing. Verify original numbering, every option, answers and missing material before confirming the source. You can approve each saved question independently. Paper approval requires every question to be approved and the PDF source to be confirmed.
 
-The extractor targets numbered English multiple-choice papers with A. or A) options and separate numbered keys. OCR runs locally. AI assistance is off by default. Only an explicit boolean useAI=true on POST /api/teacher/papers/from-pdf sends extracted stems and options to the configured solver. Retries keep the initial choice. Without AI, extracted keys are retained and teachers supply missing answers and explanations. Restart both the API and worker after upgrading. Use de-identified material. Review decoder licensing, process isolation, storage permissions and service capacity before production deployment.
+The extractor targets numbered English multiple-choice papers with A. or A) options and separate numbered keys. OCR runs locally. AI assistance is off by default. Only an explicit boolean useAI=true on POST /api/teacher/papers/from-pdf sends extracted stems and options to the configured solver. Retries keep the initial choice. Without AI, extracted keys are retained and teachers supply missing answers. Explanations are optional. Restart both the API and worker after upgrading. Use de-identified material. Review decoder licensing, process isolation, storage permissions and service capacity before production deployment.

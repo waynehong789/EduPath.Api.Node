@@ -28,8 +28,8 @@ export async function workOnce(provider?:Provider){
  const {paper,teacherId,paperRevision,leaseUntil}=job;
  const config=job.requestConfig as unknown as Config & {provider?:string};
  const target=paper.items.find(i=>i.questionId===config.targetId);
- const material=paper.items[0]?.question.readingGroup;
- const passage=(material?.passages as {text:string}[]|undefined)?.[0]?.text??'';
+ const material=(target??paper.items[0])?.question.readingGroup;
+ const passage=(material?.passages as {text:string}[]|undefined)?.map(part=>part.text).join('\n\n')??'';
  const count=Math.min(10,config.questionCount-job.generatedCount);
  const usage:Usage={calls:0,tokens:0,elapsedMs:0,...job.usage as object};
  const started=Date.now();

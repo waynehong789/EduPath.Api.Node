@@ -85,7 +85,7 @@ pdfRoutes.post('/papers/from-pdf',route(async(req,res)=>{
  return job?accepted(res,job):res.status(400).json({error:'Document or page range unavailable.'});
 }));
 
-type Row={text:string;options:string[];page:number;number:number;section:string;boxes:number[][];keys:number[][]};
+type Row={passageIndex:number;text:string;options:string[];page:number;number:number;section:string;boxes:number[][];keys:number[][]};
 export async function importPdf(job:GenerationJob & {paper:TeacherPaper},provider?:Provider){
  const {teacherId,paper,documentId,paperRevision}=job;
  if(paper.revision!==paperRevision||paper.status!=='PROCESSING'||job.retryCount>2){
@@ -100,25 +100,25 @@ export async function importPdf(job:GenerationJob & {paper:TeacherPaper},provide
  const config=job.requestConfig as {useAI?:boolean;provider?:string;start:number;end:number;answers:string};
  const usage={calls:0,tokens:0,elapsedMs:0};
  const started=Date.now();
- let passages:{label:string;text:string}[]=[];
+ let groups:{label:string;text:string}[][]=[];
  let rows:Row[]=[],issues:string[]=[];
  const solutions=new Map<Row,{index:number;solution:string}>();
  try{
   const d=await db.uploadedDocument.findFirstOrThrow({where:live(teacherId,documentId!)});
-  const result=JSON.parse((await decode(d.storageKey,'extract',String(config.start),String(config.end),config.answers)).toString());
+  const result=JSON.parse((await decode(d.storageKey,'extract',String(config.start),String(config.end),config.answers,paper.subject)).toString());
   rows=result.questions;
-  if(paper.subject==='reading')passages=result.passages??[];
+  if(paper.subject==='reading')groups=result.groups??[result.passages??[]];
   issues=result.issues;
   if(rows.length>150)throw Error();
  }catch{
   rows=[];
   issues=['Pages '+config.start+'–'+config.end+' unavailable. Check the original, decoder and range.'];
  }
- const passage=passages.map(p=>p.text).join('\n\n');
- if(passage)issues.push('Check the shared passage against every page. Remove instructions, annotations and answers.');
+ const hasMaterial=groups.some(parts=>parts.length);
+ if(hasMaterial)issues.push('Check each passage and its linked questions. Remove instructions, annotations and answers.');
  // Only question stems and choices are covered by the existing solver consent.
- if(passage&&config.useAI)issues.push('Check reading answers manually. Shared source pages are excluded from AI requests.');
- const useAI=config.useAI===true&&!passage; // Absent consent also disables AI on older queued jobs.
+ if(hasMaterial&&config.useAI)issues.push('Check reading answers manually. Shared source pages are excluded from AI requests.');
+ const useAI=config.useAI===true&&!hasMaterial; // Absent consent also disables AI on older queued jobs.
  for(let i=0;useAI&&i<rows.length&&Date.now()-started<165000;i+=10){
   const batch=rows.slice(i,i+10);
   if(!await db.generationJob.count({where:{id:job.id,status:'PROCESSING',leaseUntil:job.leaseUntil}}))return true;
@@ -151,11 +151,19 @@ export async function importPdf(job:GenerationJob & {paper:TeacherPaper},provide
   // No question can have been reviewed, edited or assigned at this revision.
   const prefix='pdf:'+job.id+':';
   await tx.question.deleteMany({where:{ownerId:teacherId,sourceDocumentId:documentId,legacyId:{startsWith:prefix},reviewState:'PENDING_REVIEW'}});
-  const readingGroupId=passage&&rows.length?randomUUID():null;
-  if(readingGroupId)await tx.readingGroup.create({data:{id:readingGroupId,ownerId:teacherId,
-   title:'Reading passage',kind:'pdf',passages,contentHash:hash(passage)}});
+  const materials=new Map<number,{id:string;text:string;count:number}>();
+  for(const [index,passages] of groups.entries()){
+   if(!passages.length||!rows.some(row=>row.passageIndex===index))continue;
+   const text=passages.map(part=>part.text).join('\n\n');
+   const id=randomUUID();
+   await tx.readingGroup.create({data:{id,ownerId:teacherId,title:'Reading passage',
+    kind:'pdf',passages,contentHash:hash(text)}});
+   materials.set(index,{id,text,count:0});
+  }
   for(const [ordinal,row] of rows.entries()){
    const {number,section,page,keys,boxes,text,options}=row;
+   const material=materials.get(row.passageIndex);
+   const passage=material?.text??'';
    const ai=solutions.get(row);
    const key=keys[0]?.[1];
    const conflict=keys.length>1||key!==undefined&&(key>=options.length||ai&&ai.index!==key);
@@ -167,7 +175,7 @@ export async function importPdf(job:GenerationJob & {paper:TeacherPaper},provide
     correctIndex:correctIndex??-1,explanation,reviewState:'PENDING_REVIEW',
     answerSource:correctIndex===null?null:key!==undefined?'PDF_EXTRACTED':'AI_GENERATED',
     validationResult:{page,section,number,keys,boxes,suggestion:ai?.index??null},
-    readingGroupId,readingOrdinal:readingGroupId?ordinal:null,
+    readingGroupId:material?.id,readingOrdinal:material?material.count++:null,
     contentHash:fingerprint(paper.subject,passage,{text,options,correctIndex,explanation})}});
    await tx.teacherPaperItem.create({data:{teacherId,paperId:paper.id,ordinal,questionId:q.id,
     sourcePage:page,sourceQuestionNumber:String(number)}});

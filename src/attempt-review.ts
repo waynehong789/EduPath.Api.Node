@@ -21,9 +21,10 @@ export function toAttempt(a:{id:string;subject:string;mode:string;status:string;
 }
 
 export function visibleAttempts(membershipId?:string):Prisma.AttemptWhereInput{
- return {OR:[{assignmentRecipientId:null},{assignmentRecipient:{is:{
-  membership:{is:{id:membershipId,approvedAt:{not:null}}}
- }}}]};
+ return {OR:[{assignmentRecipientId:null},{
+  assignmentRecipient:{is:{membership:{is:{id:membershipId,approvedAt:{not:null}}}}},
+  OR:[{status:{in:['SUBMITTED','EXPIRED']}},{assignmentRecipient:{is:{assignment:{deletedAt:null}}}}]
+ }]};
 }
 
 export async function sharedAttemptReview(id: string, student: Prisma.UserWhereInput, membershipId?:string) {
